@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  # MySQL 数据库服务
+  mysql:
+    image: mysql:8.0
+    container_name: tourism_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: hsp
+      MYSQL_DATABASE: tourism
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql_config.cnf:/etc/mysql/conf.d/custom.cnf
+      - mysql_data:/var/lib/mysql
+    command: [
+      '--character-set-server=utf8mb4',
+      '--collation-server=utf8mb4_unicode_ci',
+      '--explicit_defaults_for_timestamp=true',
+      '--lower-case-table-names=0'
+    ]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-phsp"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Redis 缓存服务
+  redis:
+    image: redis:6.2.7
+    container_name: tourism_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Elasticsearch 搜索服务
+  elasticsearch:
+    image: elasticsearch:7.12.1
+    container_name: tourism_elasticsearch
+    restart: always
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+
+  # 后端应用服务
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tourism_app
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_started
+    environment:
+      # 数据库连接 - 使用 Docker 内部网络
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: tourism
+      DB_USERNAME: root
+      DB_PASSWORD: hsp
+      # Redis 连接
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    ports:
+      - "8889:8889"
+
+volumes:
+  mysql_data:
+  redis_data:
+  es_data:

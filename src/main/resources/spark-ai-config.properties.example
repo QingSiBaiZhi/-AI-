@@ -1,0 +1,9 @@
+# Spark AI 讯飞星火大模型配置
+# 替换成你自己的 appid
+SPARK_AI_APPID=your_spark_ai_appid
+# 替换成你自己的 apiSecret
+SPARK_AI_API_SECRET=your_spark_ai_api_secret
+# 替换成你自己的 apiKey
+SPARK_AI_API_KEY=your_spark_ai_api_key
+# 替换成你自己的 hostUrl (根据模型版本选择)
+SPARK_AI_HOST_URL=your_spark_ai_host_url

@@ -1,0 +1,50 @@
+package com.xiaobaitiao.springbootinit.job.once;
+
+import com.xiaobaitiao.springbootinit.esdao.PostEsDao;
+import com.xiaobaitiao.springbootinit.model.dto.post.PostEsDTO;
+import com.xiaobaitiao.springbootinit.model.entity.Post;
+import com.xiaobaitiao.springbootinit.service.PostService;
+import java.util.List;
+import java.util.stream.Collectors;
+import javax.annotation.Resource;
+import cn.hutool.core.collection.CollUtil;
+import org.springframework.boot.CommandLineRunner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * 全量同步帖子到 es
+ *
+ * @author 程序员小白条
+ * @from <a href="https://luoye6.github.io/"> 个人博客
+ */
+// todo 取消注释开启任务
+//@Component
+public class FullSyncPostToEs implements CommandLineRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(FullSyncPostToEs.class);
+
+    @Resource
+    private PostService postService;
+
+    @Resource
+    private PostEsDao postEsDao;
+
+    @Override
+    public void run(String... args) {
+        List<Post> postList = postService.list();
+        if (CollUtil.isEmpty(postList)) {
+            return;
+        }
+        List<PostEsDTO> postEsDTOList = postList.stream().map(PostEsDTO::objToDto).collect(Collectors.toList());
+        final int pageSize = 500;
+        int total = postEsDTOList.size();
+        log.info("FullSyncPostToEs start, total {}", total);
+        for (int i = 0; i < total; i += pageSize) {
+            int end = Math.min(i + pageSize, total);
+            log.info("sync from {} to {}", i, end);
+            postEsDao.saveAll(postEsDTOList.subList(i, end));
+        }
+        log.info("FullSyncPostToEs end, total {}", total);
+    }
+}

@@ -1,0 +1,60 @@
+package com.xiaobaitiao.springbootinit.model.dto.userAiMessage;
+
+import java.io.Serializable;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 创建用户对话表请求
+ *
+ * @author 程序员小白条
+ * @from <a href="https://luoye6.github.io/"> 个人博客
+ */
+public class UserAiMessageAddRequest implements Serializable {
+
+
+    /**
+     * 用户输入
+     */
+    private String userInputText;
+
+    /**
+     * AI 生成结果
+     */
+    private String aiGenerateText;
+
+    /**
+     * 用户ID
+     */
+    private Long userId;
+
+
+
+
+    private static final long serialVersionUID = 1L;
+
+    // Getter and Setter methods
+    public String getUserInputText() {
+        return userInputText;
+    }
+
+    public void setUserInputText(String userInputText) {
+        this.userInputText = userInputText;
+    }
+
+    public String getAiGenerateText() {
+        return aiGenerateText;
+    }
+
+    public void setAiGenerateText(String aiGenerateText) {
+        this.aiGenerateText = aiGenerateText;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+}

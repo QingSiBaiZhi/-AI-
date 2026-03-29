@@ -1,0 +1,69 @@
+package com.xiaobaitiao.springbootinit.model.dto.spotScore;
+
+import java.io.Serializable;
+import java.util.List;
+
+/**
+ * 更新景点评分表请求
+ *
+ * @author 程序员小白条
+ * @from <a href="https://luoye6.github.io/"> 个人博客
+ */
+public class SpotScoreUpdateRequest implements Serializable {
+
+    /**
+     * id
+     */
+    private Long id;
+
+    /**
+     * 景点 id
+     */
+    private Long spotId;
+
+    /**
+     * 用户 id
+     */
+    private Long userId;
+
+    /**
+     * 评分（满分5）
+     */
+    private Integer score;
+
+
+    private static final long serialVersionUID = 1L;
+
+    // Getter and Setter methods
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getSpotId() {
+        return spotId;
+    }
+
+    public void setSpotId(Long spotId) {
+        this.spotId = spotId;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
+    public Integer getScore() {
+        return score;
+    }
+
+    public void setScore(Integer score) {
+        this.score = score;
+    }
+}
