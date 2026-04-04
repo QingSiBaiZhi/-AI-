@@ -1,15 +1,33 @@
-// 项目提供scss全局变量
-// 定义项目主题颜色
+:root {
+  --apple-font-family: "SF Pro Display", "SF Pro Text", "PingFang SC",
+    "Helvetica Neue", "Avenir Next", "Microsoft YaHei", sans-serif;
+  --apple-bg: #f5f5f7;
+  --apple-surface: #ffffff;
+  --apple-surface-soft: #fbfbfd;
+  --apple-border: #d2d2d7;
+  --apple-border-strong: #c7c7cc;
+  --apple-text: #1d1d1f;
+  --apple-text-secondary: #6e6e73;
+  --apple-accent: #0071e3;
+  --apple-accent-hover: #005bb5;
+  --apple-success: #1f8f4f;
+  --apple-danger: #d92d20;
+  --apple-shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.06);
+  --apple-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.1);
+  --apple-radius-sm: 12px;
+  --apple-radius-md: 18px;
+  --apple-radius-lg: 26px;
+  --apple-nav-height: 64px;
+  --apple-content-max: 1260px;
+  --el-color-primary: var(--apple-accent);
+  --el-color-success: var(--apple-success);
+  --el-color-danger: var(--apple-danger);
+}
 
-// 左侧的菜单的宽度
-$base-menu-width: 260px;
-// 左侧菜单的背景颜色
-$base-menu-background: #f5f5f5;
-// 顶部导航的高度
-$base-tabbar-height:50px;
-// 左侧菜单logo高度设置
-$base-menu-logo-height:50px;
-// 左侧菜单logo右侧文字大小
-$base-logo-title-fontSize:18px;
-// 左侧菜单最小宽度
-$base-menu-min-width:50px;
+// Backward-compatible SCSS vars
+$base-menu-width: 0;
+$base-menu-background: #ffffff;
+$base-tabbar-height: 64px;
+$base-menu-logo-height: 50px;
+$base-logo-title-fontSize: 18px;
+$base-menu-min-width: 0;

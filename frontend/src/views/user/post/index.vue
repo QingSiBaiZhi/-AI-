@@ -1,100 +1,70 @@
 <template>
-  <div class="post-browse">
-    <!-- 搜索区域 -->
-    <div class="search-bar">
-      <el-row style="display: flex; justify-content: space-between">
-        <el-col :span="8" v-if="!addPost">
-          <el-input
-            id="userPostSearch"
-            v-model="searchText"
-            placeholder="搜索帖子"
-            clearable
-            @clear="handleSearch"
-            @keyup.enter="handleSearch"
-          >
-            <template #append>
-              <el-button :icon="Search" @click="handleSearch" />
-            </template>
-          </el-input>
-        </el-col>
-        <el-col :span="6">
-          <el-button
-            type="primary"
-            @click="showAddPost()"
-            :icon="Promotion"
-            v-if="!addPost"
-          >
-            分享攻略
-          </el-button>
-          <el-button
-            type="success"
-            @click="addPost = false"
-            :icon="Back"
-            :style="{ marginLeft: addPost ? '100px' : '30px' }"
-          >
-            返回帖子列表
-          </el-button>
-        </el-col>
-      </el-row>
-    </div>
-    <AddPost v-if="addPost"></AddPost>
-    <!-- 帖子列表 -->
-    <div class="post-list" v-if="!addPost">
-      <div
+  <div class="apple-page post-page">
+    <header class="post-header">
+      <div>
+        <h1 class="apple-page-title">旅游攻略</h1>
+        <p class="apple-page-subtitle">
+          阅读真实游记与经验分享，也可以发布你的路线攻略。
+        </p>
+      </div>
+      <div class="post-actions">
+        <el-button v-if="!addPost" type="primary" @click="showAddPost">
+          发布攻略
+        </el-button>
+        <el-button plain @click="addPost = false">返回列表</el-button>
+      </div>
+    </header>
+
+    <section v-if="!addPost" class="search-panel apple-card">
+      <el-input
+        id="userPostSearch"
+        v-model="searchText"
+        placeholder="搜索攻略"
+        clearable
+        @clear="handleSearch"
+        @keyup.enter="handleSearch"
+      >
+        <template #append>
+          <el-button @click="handleSearch">搜索</el-button>
+        </template>
+      </el-input>
+    </section>
+
+    <AddPost v-if="addPost" class="apple-section" />
+
+    <section v-if="!addPost" class="post-list">
+      <article
         v-for="post in postList"
         :key="post.id"
-        class="post-item"
+        class="post-item apple-card"
         @click="goToPostDetail(post.id)"
       >
-        <!-- 用户信息 -->
-        <div class="user-info">
-          <el-avatar
-            :src="post.user?.userAvatar"
-            class="user-avatar"
-          ></el-avatar>
-          <div class="user-details">
-            <span class="user-name">{{ post.user?.userName }}</span>
-            <span class="post-time">{{ post.createTime }}</span>
+        <div class="post-item__author">
+          <el-avatar :src="post.user?.userAvatar" />
+          <div>
+            <p class="author-name">{{ post.user?.userName }}</p>
+            <p class="post-time">{{ post.createTime }}</p>
           </div>
         </div>
-        <!-- 帖子标题 -->
-        <div class="post-header">
-          <span class="post-title">{{ post.title }}</span>
-        </div>
-        <!-- 帖子内容 -->
-        <div class="post-content">
-          {{ truncateContent(post.content, 30) }}
-        </div>
-        <!-- 标签 -->
-        <div class="post-footer">
-          <div class="post-tags">
-            <el-tag
-              v-for="tag in post.tagList"
-              :key="tag"
-              type="info"
-              size="small"
-              class="tag"
-            >
+
+        <h3 class="post-title">{{ post.title }}</h3>
+        <p class="post-content">{{ truncateContent(post.content, 110) }}</p>
+
+        <footer class="post-footer">
+          <div class="tags">
+            <el-tag v-for="tag in post.tagList" :key="tag" effect="plain">
               {{ tag }}
             </el-tag>
           </div>
-          <!-- 点赞和收藏 -->
-          <div class="post-actions">
-            <span class="action-item">
-              <img src="@/assets/icons/dianzan.svg" width="14" height="14" />
-              {{ post.thumbNum }}
-            </span>
-            <span class="action-item">
-              <el-icon><Star /></el-icon>
-              {{ post.favourNum }}
-            </span>
+          <div class="metrics">
+            <span>点赞 {{ post.thumbNum }}</span>
+            <span>收藏 {{ post.favourNum }}</span>
           </div>
-        </div>
-      </div>
-    </div>
+        </footer>
+      </article>
+    </section>
 
-    <!-- 分页 -->
-    <div class="pagination" v-if="!addPost">
+    <footer v-if="!addPost" class="pager">
       <el-pagination
         background
         layout="total, sizes, prev, pager, next, jumper"
@@ -105,35 +75,28 @@
         @size-change="handleSizeChange"
         @current-change="handlePageChange"
       />
-    </div>
+    </footer>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
-import { Promotion, Search, Star, Back } from "@element-plus/icons-vue";
-import { ElButton, ElMessage, ElPagination } from "element-plus";
+import { ElMessage } from "element-plus";
+import { useRouter } from "vue-router";
 import { listPostVoByPageUsingPost } from "@/api/postController";
 import AddPost from "@/components/AddPost/index.vue";
-import "@/assets/icons/dianzan.svg";
-import { useRouter } from "vue-router";
 import eventBus from "@/utils/eventBus";
 
-// 搜索文本
 const searchText = ref("");
-
-// 帖子列表
-const postList = ref([]);
+const postList = ref<any[]>([]);
 const addPost = ref(false);
-const router = useRouter(); // 获取路由实例
-// 分页配置
+const router = useRouter();
 const paginationConfig = ref({
   current: 1,
   pageSize: 10,
   total: 0
 });
 
-// 获取帖子列表
 const getPostList = async () => {
   try {
     const res = await listPostVoByPageUsingPost({
@@ -141,166 +104,155 @@ const getPostList = async () => {
       current: paginationConfig.value.current,
       pageSize: paginationConfig.value.pageSize
     });
-    if (res.code === 200) {
-      postList.value = res.data.records;
-      paginationConfig.value.total = Number(res.data.total) ?? 0;
-    } else {
-      ElMessage.error("获取帖子列表失败");
+    if (res.code !== 200) {
+      ElMessage.error("获取攻略列表失败");
+      return;
     }
-  } catch (error) {
-    ElMessage.error("获取帖子列表失败");
+    postList.value = res.data.records || [];
+    paginationConfig.value.total = Number(res.data.total) || 0;
+  } catch {
+    ElMessage.error("获取攻略列表失败");
   }
 };
-// 跳转到帖子详情页
+
 const goToPostDetail = (postId: number) => {
   router.push({ name: "PostDetail", params: { id: postId } });
 };
+
 const showAddPost = () => {
   addPost.value = true;
 };
 
-// 处理搜索
 const handleSearch = () => {
   paginationConfig.value.current = 1;
   getPostList();
 };
 
-// 处理分页
 const handlePageChange = (page: number) => {
   paginationConfig.value.current = page;
   getPostList();
 };
 
-const handleSizeChange = (val: number) => {
-  paginationConfig.value.pageSize = val;
+const handleSizeChange = (size: number) => {
+  paginationConfig.value.pageSize = size;
+  paginationConfig.value.current = 1;
   getPostList();
 };
 
-// 初始化加载帖子列表
+const truncateContent = (text: string, length: number) => {
+  if (!text) return "";
+  return text.length > length ? `${text.slice(0, length)}...` : text;
+};
+
 onMounted(() => {
   getPostList();
-  eventBus.on("refresh-post-list", getPostList); // 监听事件
+  eventBus.on("refresh-post-list", getPostList);
 });
+
 onUnmounted(() => {
-  eventBus.off("refresh-post-list", getPostList); // 组件卸载时移除监听
+  eventBus.off("refresh-post-list", getPostList);
 });
-// 工具函数：截断内容
-const truncateContent = (text: string, length: number) => {
-  if (text.length > length) {
-    return text.slice(0, length) + "...";
-  }
-  return text;
-};
 </script>
 
 <style scoped lang="scss">
-.post-browse {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
+.post-page {
+  padding-top: 28px;
+}
 
-  .search-bar {
-    margin-bottom: 20px;
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
 
-    .el-input {
-      width: 100%;
-      max-width: 400px;
-    }
-  }
+.post-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
-  .post-list {
-    .post-item {
-      background-color: #fff;
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      cursor: pointer;
+.search-panel {
+  margin-top: 22px;
+  padding: 16px;
+}
 
-      .user-info {
-        display: flex;
-        align-items: center;
-        margin-bottom: 16px;
+.post-list {
+  margin-top: 22px;
+  display: grid;
+  gap: 14px;
+}
 
-        .user-avatar {
-          margin-right: 12px;
-        }
+.post-item {
+  padding: 18px;
+  cursor: pointer;
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
 
-        .user-details {
-          display: flex;
-          flex-direction: column;
+.post-item:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--apple-shadow-md);
+}
 
-          .user-name {
-            font-size: 16px;
-            font-weight: bold;
-            color: #333;
-          }
+.post-item__author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
-          .post-time {
-            font-size: 14px;
-            margin-top: 10px;
-            color: #999;
-          }
-        }
-      }
+.author-name {
+  font-weight: 600;
+}
 
-      .post-header {
-        margin-bottom: 16px;
+.post-time {
+  color: var(--apple-text-secondary);
+  font-size: 13px;
+}
 
-        .post-title {
-          font-size: 18px;
-          font-weight: bold;
-          color: #333;
-        }
-      }
+.post-title {
+  margin-top: 14px;
+  font-size: 22px;
+  line-height: 1.2;
+}
 
-      .post-content {
-        font-size: 14px;
-        color: #666;
-        line-height: 1.6;
-        margin-bottom: 16px;
-        display: -webkit-box;
-        -webkit-line-clamp: 2; /* 限制显示两行 */
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
+.post-content {
+  margin-top: 10px;
+  color: var(--apple-text-secondary);
+  line-height: 1.7;
+}
 
-      .post-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+.post-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
 
-        .post-tags {
-          .tag {
-            margin-right: 8px;
-          }
-        }
+.tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 
-        .post-actions {
-          display: flex;
-          align-items: center;
+.metrics {
+  display: inline-flex;
+  gap: 10px;
+  color: var(--apple-text-secondary);
+  font-size: 13px;
+}
 
-          .action-item {
-            display: flex;
-            align-items: center;
-            margin-left: 16px;
-            font-size: 14px;
-            color: #666;
+.pager {
+  margin-top: 26px;
+  display: flex;
+  justify-content: center;
+}
 
-            .el-icon {
-              margin-right: 4px;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .pagination {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
+@media (max-width: 760px) {
+  .post-header,
+  .post-footer {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 </style>

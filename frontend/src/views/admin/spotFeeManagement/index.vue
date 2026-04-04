@@ -4,20 +4,20 @@
     <el-card style="margin-bottom: 10px">
       <el-row :gutter="10">
         <el-col :span="8">
-          <el-form-item label="门票ID" label-width="80px">
+          <el-form-item label="门票编号" label-width="80px">
             <el-input
               id="spotFeeQueryId"
               v-model="queryParams.id"
-              placeholder="请输入门票ID"
+              placeholder="请输入门票编号"
             />
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="景点ID" label-width="80px">
+          <el-form-item label="景点编号" label-width="80px">
             <el-input
               id="spotFeeQuerySpotId"
               v-model="queryParams.spotId"
-              placeholder="请输入景点ID"
+              placeholder="请输入景点编号"
             />
           </el-form-item>
         </el-col>
@@ -31,11 +31,11 @@
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="管理员ID" label-width="80px">
+          <el-form-item label="管理员编号" label-width="80px">
             <el-input
               id="spotFeeQueryAdminId"
               v-model="queryParams.adminId"
-              placeholder="请输入管理员ID"
+              placeholder="请输入管理员编号"
             />
           </el-form-item>
         </el-col>
@@ -65,8 +65,8 @@
     <!-- 门票列表表格 -->
     <el-card>
       <el-table :data="spotFeeList" style="width: 100%" :loading="loading">
-        <el-table-column prop="id" label="门票ID" />
-        <el-table-column prop="spotId" label="景点ID" />
+        <el-table-column prop="id" label="门票编号" />
+        <el-table-column prop="spotId" label="景点编号" />
         <el-table-column prop="spotName" label="景点名称" />
         <el-table-column prop="spotFeeDescription" label="门票描述" />
         <el-table-column prop="spotFeeNumber" label="门票数量" />
@@ -78,7 +78,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="adminId" label="管理员ID" />
+        <el-table-column prop="adminId" label="管理员编号" />
         <el-table-column prop="createTime" label="创建时间" />
         <el-table-column prop="updateTime" label="更新时间" />
         <el-table-column label="操作" width="200px">
@@ -170,7 +170,7 @@
       @close="addDialogClosed"
     >
       <el-form :model="addForm" ref="addFormRef" label-width="100px">
-        <el-form-item label="景点ID" prop="spotId">
+        <el-form-item label="景点编号" prop="spotId">
           <el-select v-model="addForm.spotId" placeholder="请选择景点">
             <el-option
               v-for="spot in spotList"

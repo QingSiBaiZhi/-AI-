@@ -1,14 +1,18 @@
 <template>
-  <div class="big">
-    <el-card class="card-container">
-      <div class="backgroundImg">
-        <img src="@/assets/images/animeboySkyMin.jpg" alt="" />
-      </div>
+  <div class="apple-page message-page">
+    <header>
+      <h1 class="apple-page-title">旅游留言</h1>
+      <p class="apple-page-subtitle">
+        以弹幕方式分享你的旅行想法与即时心情。
+      </p>
+    </header>
+
+    <section class="danmaku-shell">
+      <img src="@/assets/images/animeboySkyMin.jpg" alt="背景图" class="bg-image" />
 
       <vue-danmaku
-        class="danmaku"
         ref="danmaku"
-        style="height: 700px; width: 1600px"
+        class="danmaku-layer"
         v-model:danmus="danmus"
         :top="25"
         useSlot
@@ -16,256 +20,173 @@
         :speeds="speeds"
         :channels="12"
       >
-        <template v-slot:dm="{ danmu }">
-          <div>
-            <span class="bullet-item" :style="{ color: getRandomColor() }">
-              <img
-                :src="danmu.userAvatar"
-                alt="用户头像"
-                style="
-                  width: 30px;
-                  height: 30px;
-                  border-radius: 50%;
-                  margin-right: 10px;
-                "
-              />
-              {{ danmu.message }}
-            </span>
-          </div>
+        <template #dm="{ danmu }">
+          <span class="bullet-item" :style="{ color: getRandomColor() }">
+            <img :src="danmu.userAvatar" alt="用户头像" />
+            {{ danmu.message }}
+          </span>
         </template>
       </vue-danmaku>
 
-      <el-card class="buts">
-        <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 5px">
-          弹幕玩法
-        </h3>
-        <el-button round style="margin-bottom: 10px" @click="dplay()"
-          >继续
-        </el-button>
-        <el-button
-          type="primary"
-          round
-          style="margin-bottom: 10px"
-          @click="pause()"
-        >
-          暂停
-        </el-button>
-        <br />
-        <el-button
-          type="success"
-          round
-          style="margin-bottom: 10px"
-          @click="show()"
-          >显示
-        </el-button>
-        <el-button type="info" round style="margin-bottom: 10px" @click="hide()"
-          >隐藏
-        </el-button>
-        <br />
-        <el-button
-          type="warning"
-          round
-          style="margin-bottom: 10px"
-          @click="addspeeds()"
-        >
-          加速
-        </el-button>
-        <el-button
-          type="danger"
-          round
-          style="margin-bottom: 10px"
-          @click="jianspeeds()"
-        >
-          减速
-        </el-button>
-      </el-card>
-      <!-- 留言输入框 -->
-      <el-card shadow="hover" class="input-card">
-        <el-row>
-          <el-col :span="22" :xs="12">
-            <el-input
-              id="messageCommentInput"
-              v-model="comment"
-              type="textarea"
-              autosize
-              placeholder="请输入您的祝福留言,切勿输入无意义留言"
-              maxlength="50"
-              show-word-limit
-            ></el-input>
-          </el-col>
-          <el-col :span="2" :xs="12">
-            <el-button
-              type="primary"
-              style="margin-left: 20px; z-index: 10; position: relative"
-              @click="addDanmu"
-              :disabled="!comment.trim()"
-            >
-              发送弹幕
-            </el-button>
-          </el-col>
-        </el-row>
-      </el-card>
-    </el-card>
+      <div class="danmaku-controls apple-card">
+        <el-button round @click="play">继续</el-button>
+        <el-button round @click="pause">暂停</el-button>
+        <el-button round @click="show">显示</el-button>
+        <el-button round @click="hide">隐藏</el-button>
+        <el-button round @click="increaseSpeed">加速</el-button>
+        <el-button round @click="decreaseSpeed">减速</el-button>
+      </div>
+    </section>
+
+    <section class="input-shell apple-card">
+      <el-input
+        id="messageCommentInput"
+        v-model="comment"
+        type="textarea"
+        autosize
+        maxlength="50"
+        show-word-limit
+        placeholder="请输入留言内容（50 字以内）"
+      />
+      <el-button type="primary" :disabled="!comment.trim()" @click="addDanmu">
+        发送
+      </el-button>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
 import vueDanmaku from "vue3-danmaku";
 import { onMounted, ref } from "vue";
-import {
-  addBarrageUsingPost,
-  listBarrageVoByPageUsingPost
-} from "@/api/barrageController";
 import { ElMessage } from "element-plus";
 import { GET_AVATAR } from "@/utils/token";
+import { addBarrageUsingPost, listBarrageVoByPageUsingPost } from "@/api/barrageController";
 
 const colorList = ref([
   "rgb(204,255,255)",
-  "white",
+  "#ffffff",
   "rgb(204,255,204)",
-  "white",
+  "#ffffff",
   "rgb(0,255,255)",
-  "white",
+  "#ffffff",
   "rgb(255,204,255)",
   "pink"
 ]);
 
-// 生成随机颜色的函数
-function getRandomColor() {
-  const color = colorList.value[Math.floor(Math.random() * 8)];
-  return color;
-}
-
-//弹幕速度
 const speeds = ref(150);
-// 留言内容
 const comment = ref("");
-//内容
-const danmus = ref([]);
-// 添加弹幕
-const addDanmu = async () => {
-  if (comment.value.trim()) {
-    // 将留言添加到弹幕列表
-    const res = await addBarrageUsingPost({
-      message: comment.value.trim(),
-      userAvatar: GET_AVATAR()
-    });
-    if (res.code !== 200) {
-      ElMessage.error({
-        message: "添加弹幕失败",
-        duration: 1000
-      });
-    } else {
-      ElMessage.success({
-        message: "添加弹幕成功",
-        duration: 1000
-      });
-    }
-    await getBarrageList();
-    comment.value = ""; // 清空输入框
-    danmaku.value.play(); // 继续播放弹幕
-  }
+const danmus = ref<any[]>([]);
+const danmaku = ref<any>();
+
+const getRandomColor = () => {
+  return colorList.value[Math.floor(Math.random() * colorList.value.length)];
 };
+
 const getBarrageList = async () => {
   const res = await listBarrageVoByPageUsingPost({
     pageSize: 100,
     current: 1
   });
   if (res.code !== 200) {
-    ElMessage.error({
-      message: "获取弹幕列表失败",
-      duration: 1000
-    });
+    ElMessage.error("获取弹幕列表失败");
+    return;
   }
-  danmus.value = res.data.records;
-  ElMessage.success({
-    message: "获取弹幕列表成功",
-    duration: 1000
-  });
+  danmus.value = res.data.records || [];
 };
+
+const addDanmu = async () => {
+  if (!comment.value.trim()) return;
+  const res = await addBarrageUsingPost({
+    message: comment.value.trim(),
+    userAvatar: GET_AVATAR()
+  });
+  if (res.code !== 200) {
+    ElMessage.error("发送弹幕失败");
+    return;
+  }
+  ElMessage.success("发送弹幕成功");
+  await getBarrageList();
+  comment.value = "";
+  danmaku.value?.play();
+};
+
+const play = () => danmaku.value?.play();
+const pause = () => danmaku.value?.pause();
+const show = () => danmaku.value?.show();
+const hide = () => danmaku.value?.hide();
+const increaseSpeed = () => {
+  speeds.value += 10;
+};
+const decreaseSpeed = () => {
+  speeds.value = Math.max(30, speeds.value - 10);
+};
+
 onMounted(() => {
   getBarrageList();
 });
-//弹幕组件
-const danmaku = ref();
-//继续播放弹幕
-const dplay = () => {
-  danmaku.value.play();
-};
-//暂停播放弹幕
-const pause = () => {
-  danmaku.value.pause();
-};
-//显示弹幕
-const show = () => {
-  danmaku.value.show();
-};
-//隐藏弹幕
-const hide = () => {
-  danmaku.value.hide();
-};
-//弹幕加速
-const addspeeds = () => {
-  speeds.value += 10;
-};
-//弹幕减速
-const jianspeeds = () => {
-  speeds.value -= 10;
-};
 </script>
 
 <style scoped lang="scss">
-.big {
+.message-page {
+  padding-top: 28px;
+}
+
+.danmaku-shell {
   position: relative;
+  margin-top: 22px;
+  height: min(66vh, 760px);
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--apple-border);
+  box-shadow: var(--apple-shadow-sm);
 }
 
-.card-container {
-  position: relative;
-  padding: 20px; /* 卡片的内边距 */
-  overflow: hidden; /* 防止背景图溢出 */
+.bg-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(105%);
 }
 
-.backgroundImg {
+.danmaku-layer {
   position: absolute;
-  top: 10px; /* 背景图与卡片上边的间距 */
-  left: 10px; /* 背景图与卡片左边的间距 */
-  right: 10px; /* 背景图与卡片右边的间距 */
-  bottom: 10px; /* 背景图与卡片下边的间距 */
-  z-index: 0; /* 确保背景图在弹幕和按钮之下 */
-
-  img {
-    height: 100%;
-    width: 100%;
-    opacity: 0.7;
-    object-fit: cover; /* 确保图片覆盖整个区域 */
-  }
-}
-
-.buts {
-  position: absolute;
-  opacity: 0.5;
-  bottom: 26%;
-  left: 40px;
-  text-align: center;
-  z-index: 1; /* 确保按钮在背景图之上 */
-}
-
-.input-card {
-  opacity: 0.8;
-  margin-bottom: 20px;
-  position: relative; /* 确保按钮在卡片内正确定位 */
-  z-index: 10; /* 确保输入框和按钮在弹幕之上 */
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .bullet-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 14px 2px 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.52);
+  color: #fff;
   white-space: nowrap;
-  background-color: rgba(0, 0, 0, 0.5);
-  border-radius: 30px;
-  height: 30px;
-  font-size: 16px;
-  color: #ffffff;
-  line-height: 30px;
-  padding-right: 20px;
+}
+
+.bullet-item img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.danmaku-controls {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  padding: 10px;
   display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.input-shell {
+  margin-top: 18px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
 }
 </style>

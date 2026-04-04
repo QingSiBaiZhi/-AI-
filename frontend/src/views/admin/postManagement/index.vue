@@ -33,11 +33,11 @@
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="用户ID">
+          <el-form-item label="用户编号">
             <el-input
               id="postQueryUserId"
               v-model="queryParams.userId"
-              placeholder="请输入用户ID"
+              placeholder="请输入用户编号"
             />
           </el-form-item>
         </el-col>
@@ -74,7 +74,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="userId" label="用户ID" />
+        <el-table-column prop="userId" label="用户编号" />
         <el-table-column prop="thumbNum" label="点赞数" />
         <el-table-column prop="favourNum" label="收藏数" />
         <el-table-column prop="createTime" label="创建时间" />

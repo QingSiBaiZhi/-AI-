@@ -33,20 +33,45 @@
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="用户 ID" label-for="spotQueryAdminId">
+          <el-form-item label="管理员编号" label-for="spotQueryAdminId">
             <el-input
               id="spotQueryAdminId"
               v-model="queryParams.adminId"
-              placeholder="请输入管理员 ID"
+              placeholder="请输入管理员编号"
             />
           </el-form-item>
         </el-col>
-        <el-col :span="8">
+        <el-col :span="6">
+          <el-form-item label="封面图" label-for="spotQueryHasAvatar">
+            <el-select
+              id="spotQueryHasAvatar"
+              v-model="queryParams.hasAvatar"
+              clearable
+              placeholder="全部"
+              style="width: 100%"
+            >
+              <el-option label="有封面图" :value="true" />
+              <el-option label="无封面图" :value="false" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
           <el-form-item>
             <el-button @click="resetQuery">重置</el-button>
             <el-button type="primary" @click="getSpotList">查询</el-button>
             <el-button type="primary" @click="showAddDialog" :icon="Promotion">
               添加新景点
+            </el-button>
+            <el-button type="primary" plain @click="goToSpotImport">
+              导入景点
+            </el-button>
+            <el-button
+              type="danger"
+              plain
+              :disabled="selectedIdList.length === 0"
+              @click="handleBatchDelete"
+            >
+              批量删除
             </el-button>
           </el-form-item>
         </el-col>
@@ -55,8 +80,15 @@
 
     <!-- 景点列表表格 -->
     <el-card>
-      <el-table :data="spotList" style="width: 100%" :loading="loading">
-        <el-table-column prop="id" label="景点ID" />
+      <el-table
+        ref="spotTableRef"
+        :data="spotList"
+        style="width: 100%"
+        :loading="loading"
+        @selection-change="handleSelectionChange"
+      >
+        <el-table-column type="selection" width="48" />
+        <el-table-column prop="id" label="景点编号" />
         <el-table-column prop="spotName" label="景点名称" />
         <el-table-column prop="spotLocation" label="景点坐标" />
         <el-table-column
@@ -300,7 +332,9 @@
 </template>
 
 <script setup lang="ts">
+/* eslint-disable no-console */
 import { onMounted, ref, nextTick, watch } from "vue";
+import { useRouter } from "vue-router";
 import {
   ElButton,
   ElDialog,
@@ -308,12 +342,14 @@ import {
   ElFormItem,
   ElInput,
   ElMessage,
+  ElMessageBox,
   ElTag,
   FormInstance
 } from "element-plus";
 import { Promotion } from "@element-plus/icons-vue";
 import {
   addSpotUsingPost,
+  deleteSpotBatchUsingPost,
   deleteSpotUsingPost,
   getSpotVoByIdUsingGet,
   listSpotByPageUsingPost,
@@ -327,13 +363,23 @@ let placeSearch: any = null;
 const searchKeyword = ref("");
 const searchResults = ref<any[]>([]);
 const selectedPlace = ref<any>(null);
+const router = useRouter();
+const spotTableRef = ref<any>(null);
+const selectedIdList = ref<Array<number | string>>([]);
 
 // 查询参数
-const queryParams = ref({
+const queryParams = ref<{
+  spotName: string;
+  spotLocation: string;
+  spotTagList: string[];
+  adminId: string;
+  hasAvatar?: boolean;
+}>({
   spotName: "",
   spotLocation: "",
   spotTagList: [],
-  adminId: ""
+  adminId: "",
+  hasAvatar: undefined
 });
 
 // 景点列表
@@ -407,6 +453,8 @@ const getSpotList = async () => {
         tags: parseTags(item.spotTags)
       }));
       paginationConfig.value.total = Number(res.data.total) ?? 0;
+      selectedIdList.value = [];
+      spotTableRef.value?.clearSelection?.();
     } else {
       console.error("获取景点列表失败 1:", res);
       ElMessage.error("获取景点列表失败：" + (res.message || "未知错误"));
@@ -429,13 +477,34 @@ const getSpotList = async () => {
   }
 };
 
+const handleSelectionChange = (rows: any[]) => {
+  selectedIdList.value = rows
+    .map((row) => row.id)
+    .filter((id) => {
+      if (id === null || id === undefined) {
+        return false;
+      }
+      const text = String(id).trim();
+      if (!/^\d+$/.test(text)) {
+        return false;
+      }
+      return !/^0+$/.test(text);
+    })
+    .map((id) => String(id).trim());
+};
+
+const goToSpotImport = () => {
+  router.push("/admin/spot-import");
+};
+
 // 重置查询条件
 const resetQuery = () => {
   queryParams.value = {
     spotName: "",
     spotLocation: "",
     spotTagList: [],
-    adminId: ""
+    adminId: "",
+    hasAvatar: undefined
   };
   getSpotList();
 };
@@ -545,6 +614,45 @@ const deleteSpot = async (row) => {
     }
   } catch (error) {
     ElMessage.error("删除景点失败");
+  }
+};
+
+const handleBatchDelete = async () => {
+  if (selectedIdList.value.length === 0) {
+    ElMessage.warning("请先选择要删除的景点");
+    return;
+  }
+  try {
+    await ElMessageBox.confirm("确认批量删除选中的景点吗？", "提示", {
+      type: "warning",
+      confirmButtonText: "确认",
+      cancelButtonText: "取消"
+    });
+    const idList = Array.from(
+      new Set(selectedIdList.value.map((id) => String(id).trim()))
+    );
+    const res = await deleteSpotBatchUsingPost({ idList });
+    if (res.code === 200) {
+      const data = (res.data || {}) as Record<string, any>;
+      const successCount = Number(data.successCount || 0);
+      const failedCount = Number(data.failedCount || 0);
+      if (failedCount > 0) {
+        ElMessage.warning(
+          `批量删除完成：成功 ${successCount} 条，失败 ${failedCount} 条`
+        );
+      } else {
+        ElMessage.success(`批量删除完成：成功 ${successCount} 条`);
+      }
+      selectedIdList.value = [];
+      await getSpotList();
+    } else {
+      ElMessage.error(res.message || "批量删除失败");
+    }
+  } catch (error: any) {
+    if (error === "cancel" || error === "close") {
+      return;
+    }
+    ElMessage.error(error?.message || "批量删除失败");
   }
 };
 

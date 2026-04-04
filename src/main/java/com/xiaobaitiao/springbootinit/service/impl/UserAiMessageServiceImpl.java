@@ -55,6 +55,7 @@ public class UserAiMessageServiceImpl extends ServiceImpl<UserAiMessageMapper, U
         if (add) {
             // todo 补充校验规则
             ThrowUtils.throwIf(StringUtils.isBlank(userInputText), ErrorCode.PARAMS_ERROR);
+            ThrowUtils.throwIf(StringUtils.isBlank(aiGenerateText), ErrorCode.OPERATION_ERROR, "AI 未返回有效内容");
             ThrowUtils.throwIf(userId < 0, ErrorCode.PARAMS_ERROR);
         }else{
             // 修改数据时，有参数则校验

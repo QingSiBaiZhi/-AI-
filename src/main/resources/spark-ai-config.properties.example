@@ -7,3 +7,5 @@ SPARK_AI_API_SECRET=your_spark_ai_api_secret
 SPARK_AI_API_KEY=your_spark_ai_api_key
 # 替换成你自己的 hostUrl (根据模型版本选择)
 SPARK_AI_HOST_URL=your_spark_ai_host_url
+# 可选：SparkClient 模型版本（V1_5 / V2_0 / V3_5 / V3_0），默认 V3_5
+SPARK_AI_API_VERSION=V3_5

@@ -1,193 +1,197 @@
 <template>
-  <div class="chat-container">
-    <!-- 聊天消息区域 -->
-    <div class="chat-messages" ref="messagesRef">
-      <div
-        v-for="(message, index) in sseMessages"
-        :key="index"
-        :class="[
-          'message',
-          message.role === 'user' ? 'user-message' : 'bot-message'
-        ]"
-      >
-        <el-avatar
-          v-if="message.role === 'bot'"
-          :size="40"
-          src="https://pic.yupi.icu/5563/202502081502809.png"
-          class="avatar"
-        />
-        <MdPreview
-          class="message-content"
-          editor-id="mdPreview"
-          :modelValue="message.content"
-          previewTheme="github"
-          showCodeRowNumber
-        />
-        <el-avatar
-          v-if="message.role === 'user'"
-          :size="40"
-          :src="GET_AVATAR()"
-          class="avatar"
-        />
-      </div>
-    </div>
+  <div class="apple-page ai-page">
+    <header class="ai-header">
+      <h1 class="apple-page-title">AI 旅游对话</h1>
+      <p class="apple-page-subtitle">
+        告诉 AI 你的出行偏好，快速获取个性化路线建议。
+      </p>
+    </header>
 
-    <!-- 用户输入区域 -->
-    <div class="chat-input">
-      <el-input
-        id="aiChatInput"
-        type="textarea"
-        :disabled="isLoading"
-        v-model="inputMessage"
-        placeholder="请输入您的景点偏好信息(自然风光、历史文化、休闲娱乐，身处位置（北京、浙江），喜欢的交通方式等等)"
-        @keyup.enter="sendMessage"
-      >
-      </el-input>
-      <el-button type="primary" @click="sendMessage" :loading="isLoading"
-        >发送
-      </el-button>
-    </div>
+    <section class="chat-shell">
+      <div class="chat-messages" ref="messagesRef">
+        <div
+          v-for="(message, index) in sseMessages"
+          :key="index"
+          :class="[
+            'message-row',
+            message.role === 'user' ? 'message-row--user' : 'message-row--bot'
+          ]"
+        >
+          <el-avatar
+            v-if="message.role === 'bot'"
+            :size="36"
+            src="https://pic.yupi.icu/5563/202502081502809.png"
+          />
+          <MdPreview
+            class="message-bubble"
+            editor-id="mdPreview"
+            :modelValue="message.content"
+            previewTheme="github"
+            showCodeRowNumber
+          />
+          <el-avatar
+            v-if="message.role === 'user'"
+            :size="36"
+            :src="GET_AVATAR()"
+          />
+        </div>
+      </div>
+
+      <div class="chat-input">
+        <el-input
+          id="aiChatInput"
+          v-model="inputMessage"
+          type="textarea"
+          :disabled="isLoading"
+          placeholder="请输入你的位置、预算、时间和旅游偏好"
+          @keyup.enter="sendMessage"
+        />
+        <el-button type="primary" :loading="isLoading" @click="sendMessage">
+          发送
+        </el-button>
+      </div>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from "vue";
-import { GET_AVATAR, GET_ID } from "@/utils/token";
 import { MdPreview } from "md-editor-v3";
 import "md-editor-v3/lib/style.css";
-import { addUserAiMessageUsingPost } from "@/api/userAiMessageController";
+import { nextTick, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
+import { GET_AVATAR, GET_ID } from "@/utils/token";
+import { addUserAiMessageUsingPost } from "@/api/userAiMessageController";
 
-// 消息类型
 interface Message {
   role: "user" | "bot";
   content: string;
 }
 
-// 加载中状态
+const THINKING_PLACEHOLDER = "思考中...";
 const isLoading = ref(false);
-// 用户输入的消息
 const inputMessage = ref("");
-// 消息容器的引用
 const messagesRef = ref<HTMLElement | null>(null);
-// SSE消息
 const sseMessages = ref<Message[]>([]);
-// 发送消息
-const sendMessage = async () => {
-  isLoading.value = true;
-  ElMessage.success({
-    duration: 3000,
-    message: "人多时，AI 接口调用缓慢，一般为 15-30 秒，注意等待"
-  });
-  if (!inputMessage.value.trim()) return;
 
-  // 添加用户消息
-  sseMessages.value.push({ role: "user", content: inputMessage.value });
-
-  scrollToBottom();
-
-  // 添加机器人消息占位符
-  sseMessages.value.push({ role: "bot", content: "" });
-
-  // 调用后端接口获取数据
-  const res = await addUserAiMessageUsingPost({
-    userInputText: inputMessage.value,
-    userId: GET_ID()
-  });
-  if (res.code !== 200) {
-    isLoading.value = false;
-    inputMessage.value = "";
-    sseMessages.value.pop();
-    return ElMessage.error({
-      duration: 2500,
-      message: res.message || "调用 AI 接口失败"
-    });
-  }
-  // 更新现有的 bot 消息内容
-  const lastMessage = sseMessages.value[sseMessages.value.length - 1];
-  if (lastMessage && lastMessage.role === "bot") {
-    lastMessage.content += res.data.aiGenerateText; // 追加内容
-  } else {
-    sseMessages.value.push({ role: "bot", content: res.data.aiGenerateText });
-  }
-  isLoading.value = false;
-  // 滚动到底部
-  scrollToBottom();
-  inputMessage.value = "";
-};
-
-// 滚动到底部
 const scrollToBottom = () => {
   nextTick(() => {
-    if (messagesRef.value) {
-      messagesRef.value.scrollTop = messagesRef.value.scrollHeight;
-    }
+    if (!messagesRef.value) return;
+    messagesRef.value.scrollTop = messagesRef.value.scrollHeight;
   });
 };
 
-// 初始化欢迎消息
+const sendMessage = async () => {
+  if (!inputMessage.value.trim()) return;
+
+  isLoading.value = true;
+  ElMessage.success({
+    duration: 2500,
+    message: "正在生成回答，请稍候..."
+  });
+
+  sseMessages.value.push({ role: "user", content: inputMessage.value });
+  scrollToBottom();
+  sseMessages.value.push({ role: "bot", content: THINKING_PLACEHOLDER });
+
+  try {
+    const res = await addUserAiMessageUsingPost({
+      userInputText: inputMessage.value,
+      userId: GET_ID()
+    });
+
+    if (res.code !== 200 || !res?.data?.aiGenerateText?.trim()) {
+      sseMessages.value.pop();
+      ElMessage.error(res.message || "AI 未返回有效内容");
+      return;
+    }
+
+    const last = sseMessages.value[sseMessages.value.length - 1];
+    if (last && last.role === "bot") {
+      last.content = res.data.aiGenerateText;
+    } else {
+      sseMessages.value.push({ role: "bot", content: res.data.aiGenerateText });
+    }
+    inputMessage.value = "";
+    scrollToBottom();
+  } catch (error: any) {
+    sseMessages.value.pop();
+    ElMessage.error(error?.response?.data?.message || "调用 AI 服务失败");
+  } finally {
+    isLoading.value = false;
+  }
+};
+
 onMounted(() => {
   sseMessages.value.push({
     role: "bot",
-    content: "欢迎使用 ProChat ，我是你的专属旅游推荐官。"
+    content:
+      "欢迎使用 AI 旅游对话，请告诉我你的目的地偏好、出发时间与交通方式。"
   });
 });
 </script>
 
-<style scoped>
-.chat-container {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
-  background-color: #f5f5f5;
-  border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+<style scoped lang="scss">
+.ai-page {
+  padding-top: 28px;
+}
+
+.chat-shell {
+  margin-top: 22px;
+  border: 1px solid var(--apple-border);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--apple-shadow-sm);
+  overflow: hidden;
 }
 
 .chat-messages {
-  flex: 1;
+  height: min(62vh, 700px);
   overflow-y: auto;
-  padding: 10px;
-  background-color: #fff;
-  border-radius: 8px;
-  margin-bottom: 20px;
+  padding: 18px;
+  background: #fafafc;
 }
 
-.message {
+.message-row {
   display: flex;
   align-items: flex-start;
-  margin-bottom: 15px;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
-.message-content {
-  max-width: 70%;
-  padding: 10px;
-  border-radius: 8px;
-  background-color: #e0f7fa;
-  margin: 0 10px;
-}
-
-.user-message {
+.message-row--user {
   justify-content: flex-end;
 }
 
-.user-message .message-content {
-  background-color: #bbdefb;
+.message-bubble {
+  max-width: min(78%, 820px);
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--apple-border);
+  background: #fff;
 }
 
-.bot-message {
-  justify-content: flex-start;
-}
-
-.avatar {
-  flex-shrink: 0;
+.message-row--user .message-bubble {
+  background: #f0f7ff;
 }
 
 .chat-input {
   display: flex;
   gap: 10px;
+  padding: 14px;
+  border-top: 1px solid var(--apple-border);
+}
+
+.chat-input :deep(.el-textarea) {
+  flex: 1;
+}
+
+@media (max-width: 760px) {
+  .message-bubble {
+    max-width: 100%;
+  }
+
+  .chat-input {
+    flex-direction: column;
+  }
 }
 </style>

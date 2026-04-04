@@ -1,4 +1,5 @@
 // 路由鉴权：鉴权，项目当中路由能不能被 xx 的权限的设置 (某一个路由在什么条件下可以访问)
+/* eslint-disable no-console */
 import router from "@/router";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";

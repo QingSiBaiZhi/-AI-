@@ -1,10 +1,10 @@
 const { defineConfig } = require("@vue/cli-service");
-const dotenv = require('dotenv');
-const fs = require('fs');
-const path = require('path');
+const dotenv = require("dotenv");
+const fs = require("fs");
+const path = require("path");
 
 // 加载 .env.amap.local 文件
-const envFilePath = path.resolve(__dirname, '.env.amap.local');
+const envFilePath = path.resolve(__dirname, ".env.amap.local");
 let env = {};
 if (fs.existsSync(envFilePath)) {
   env = dotenv.config({ path: envFilePath }).parsed || {};
@@ -40,14 +40,18 @@ module.exports = defineConfig({
     }
   },
   // 注入环境变量到 HTML 模板
-  chainWebpack: config => {
+  chainWebpack: (config) => {
     // 配置 html-webpack-plugin 的模板参数
-    config.plugin('html').tap(args => {
-      args[0].templateParameters = Object.assign({}, args[0].templateParameters, {
-        BASE_URL: process.env.BASE_URL || '/',
-        VITE_AMAP_KEY: env.VITE_AMAP_KEY || '',
-        VITE_AMAP_SECURITY_CODE: env.VITE_AMAP_SECURITY_CODE || ''
-      });
+    config.plugin("html").tap((args) => {
+      args[0].templateParameters = Object.assign(
+        {},
+        args[0].templateParameters,
+        {
+          BASE_URL: process.env.BASE_URL || "/",
+          VITE_AMAP_KEY: env.VITE_AMAP_KEY || "",
+          VITE_AMAP_SECURITY_CODE: env.VITE_AMAP_SECURITY_CODE || ""
+        }
+      );
       return args;
     });
   }

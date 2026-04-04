@@ -11,6 +11,7 @@ import com.xiaobaitiao.springbootinit.constant.UserConstant;
 import com.xiaobaitiao.springbootinit.exception.BusinessException;
 import com.xiaobaitiao.springbootinit.exception.ThrowUtils;
 import com.xiaobaitiao.springbootinit.model.dto.spot.SpotAddRequest;
+import com.xiaobaitiao.springbootinit.model.dto.spot.SpotBatchDeleteRequest;
 import com.xiaobaitiao.springbootinit.model.dto.spot.SpotEditRequest;
 import com.xiaobaitiao.springbootinit.model.dto.spot.SpotQueryRequest;
 import com.xiaobaitiao.springbootinit.model.dto.spot.SpotUpdateRequest;
@@ -25,7 +26,11 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 景点表接口
@@ -116,6 +121,64 @@ public class SpotController {
         boolean result = spotService.removeById(id);
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
         return ResultUtils.success(true);
+    }
+
+    /**
+     * 批量删除景点
+     *
+     * @param batchDeleteRequest 批量删除请求
+     * @param request            http 请求
+     * @return 删除结果汇总
+     */
+    @PostMapping("/delete/batch")
+    @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
+    public BaseResponse<Map<String, Object>> deleteSpotBatch(@RequestBody SpotBatchDeleteRequest batchDeleteRequest,
+                                                             HttpServletRequest request) {
+        if (batchDeleteRequest == null || batchDeleteRequest.getIdList() == null || batchDeleteRequest.getIdList().isEmpty()) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR);
+        }
+        List<Long> idList = batchDeleteRequest.getIdList()
+                .stream()
+                .filter(id -> id != null && id > 0)
+                .distinct()
+                .collect(Collectors.toList());
+        ThrowUtils.throwIf(idList.isEmpty(), ErrorCode.PARAMS_ERROR);
+
+        User loginUser = userService.getLoginUser(request);
+        boolean isAdmin = userService.isAdmin(request);
+        List<Long> successIdList = new ArrayList<>();
+        List<Long> failedIdList = new ArrayList<>();
+
+        for (Long id : idList) {
+            try {
+                Spot oldSpot = spotService.getById(id);
+                if (oldSpot == null) {
+                    failedIdList.add(id);
+                    continue;
+                }
+                if (!oldSpot.getAdminId().equals(loginUser.getId()) && !isAdmin) {
+                    failedIdList.add(id);
+                    continue;
+                }
+                boolean deleteResult = spotService.removeById(id);
+                if (deleteResult) {
+                    successIdList.add(id);
+                } else {
+                    failedIdList.add(id);
+                }
+            } catch (Exception e) {
+                log.warn("批量删除景点失败, id={}", id, e);
+                failedIdList.add(id);
+            }
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("requestedCount", idList.size());
+        result.put("successCount", successIdList.size());
+        result.put("failedCount", failedIdList.size());
+        result.put("successIdList", successIdList);
+        result.put("failedIdList", failedIdList);
+        return ResultUtils.success(result);
     }
 
     /**

@@ -11,6 +11,7 @@ import com.xiaobaitiao.springbootinit.constant.UserConstant;
 import com.xiaobaitiao.springbootinit.exception.BusinessException;
 import com.xiaobaitiao.springbootinit.exception.ThrowUtils;
 import com.xiaobaitiao.springbootinit.manager.SparkClient;
+import com.xiaobaitiao.springbootinit.manager.constant.SparkApiVersion;
 import com.xiaobaitiao.springbootinit.manager.model.SparkMessage;
 import com.xiaobaitiao.springbootinit.manager.model.SparkSyncChatResponse;
 import com.xiaobaitiao.springbootinit.manager.model.request.SparkRequest;
@@ -29,14 +30,18 @@ import com.xiaobaitiao.springbootinit.service.UserService;
 import com.xiaobaitiao.springbootinit.utils.WordUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 import java.util.concurrent.*;
 import java.util.stream.Collectors;
 
@@ -61,15 +66,13 @@ public class UserAiMessageController {
     @Resource
     private ThreadPoolExecutor threadPoolExecutor;
     SparkClient sparkClient = new SparkClient();
+    private static final Properties sparkProperties = loadSparkProperties();
 
     {
-        // 从环境变量读取讯飞星火 AI 配置
-        sparkClient.appid = System.getenv("SPARK_AI_APPID") != null ? 
-            System.getenv("SPARK_AI_APPID") : "xxxxxxxxxxxxxxxxxxxxxx";
-        sparkClient.apiKey = System.getenv("SPARK_AI_API_KEY") != null ? 
-            System.getenv("SPARK_AI_API_KEY") : "xxxxxxxxxxxxxxxxxxxxxx";
-        sparkClient.apiSecret = System.getenv("SPARK_AI_API_SECRET") != null ? 
-            System.getenv("SPARK_AI_API_SECRET") : "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
+        // 读取顺序：环境变量优先，其次 classpath 下 spark-ai-config.properties
+        sparkClient.appid = getSparkConfig("SPARK_AI_APPID");
+        sparkClient.apiKey = getSparkConfig("SPARK_AI_API_KEY");
+        sparkClient.apiSecret = getSparkConfig("SPARK_AI_API_SECRET");
     }
 
     // region 增删改查
@@ -98,6 +101,7 @@ public class UserAiMessageController {
         userAiMessage.setUserInputText(userInputText);
         StringBuilder presetInformation = new StringBuilder("你是一个旅游景点的推荐官，请根据用户的喜好信息，从数据库中选择某几个景点，最多选择三个景点，给用户概述（注意简短），并给他做一个路线的推荐。\n" +
                 "以下是数据库里面包含的景点：");
+        ThrowUtils.throwIf(!isSparkConfigValid(), ErrorCode.OPERATION_ERROR, "AI 配置缺失，请配置 SPARK_AI_APPID / SPARK_AI_API_KEY / SPARK_AI_API_SECRET");
         List<String> spotNameList = spotService.list().stream().map(Spot::getSpotName).collect(Collectors.toList());
         for (String s : spotNameList) {
             presetInformation.append(s).append(" ");
@@ -117,6 +121,7 @@ public class UserAiMessageController {
                 .messages(messages)
                 // 核采样阈值。用于决定结果随机性,取值越高随机性越强即相同的问题得到的不同答案的可能性越高 非必传,取值为[0,1],默认为0.5
                 .temperature(0.2)
+                .apiVersion(getSparkApiVersion())
                 .build();
         Future<String> future = threadPoolExecutor.submit(() -> {
             try {
@@ -132,14 +137,29 @@ public class UserAiMessageController {
                 return chatResponse.getContent();
 //                return AlibabaAIModel.doChatWithHistory(stringBuilder.toString(),recentHistory);
             } catch (Exception exception) {
-                throw new RuntimeException("遇到异常");
+                throw new RuntimeException("AI 服务调用失败", exception);
             }
         });
         try {
             response = future.get(timeout, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            log.info("服务器接口调用超时");
+        } catch (TimeoutException e) {
+            future.cancel(true);
+            log.error("AI 服务调用超时", e);
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, "AI 服务响应超时，请稍后重试");
+        } catch (ExecutionException e) {
+            Throwable cause = e.getCause() != null ? e.getCause() : e;
+            log.error("AI 服务调用失败", cause);
+            String causeMessage = cause.getMessage();
+            if (StringUtils.isNotBlank(causeMessage) && causeMessage.contains("401")) {
+                throw new BusinessException(ErrorCode.OPERATION_ERROR, "AI 服务鉴权失败，请检查 SPARK_AI_APPID / SPARK_AI_API_KEY / SPARK_AI_API_SECRET 配置");
+            }
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, "AI 服务调用失败，请稍后重试");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.error("AI 服务调用被中断", e);
+            throw new BusinessException(ErrorCode.OPERATION_ERROR, "AI 服务调用被中断，请稍后重试");
         }
+        ThrowUtils.throwIf(StringUtils.isBlank(response), ErrorCode.OPERATION_ERROR, "AI 未返回有效内容，请检查模型配置后重试");
         log.info("AI 生成结果:{}", response);
         userAiMessageAddRequest.setAiGenerateText(response);
 
@@ -160,6 +180,51 @@ public class UserAiMessageController {
         long newUserAiMessageId = userAiMessage.getId();
         UserAiMessage generateAnswer = userAiMessageService.getById(newUserAiMessageId);
         return ResultUtils.success(generateAnswer);
+    }
+
+    private static Properties loadSparkProperties() {
+        Properties properties = new Properties();
+        try (InputStream inputStream = UserAiMessageController.class.getClassLoader()
+                .getResourceAsStream("spark-ai-config.properties")) {
+            if (inputStream != null) {
+                properties.load(inputStream);
+            }
+        } catch (IOException e) {
+            log.warn("读取 spark-ai-config.properties 失败，将仅使用环境变量", e);
+        }
+        return properties;
+    }
+
+    private static String getSparkConfig(String key) {
+        String envValue = System.getenv(key);
+        if (StringUtils.isNotBlank(envValue)) {
+            return envValue.trim();
+        }
+        String fileValue = sparkProperties.getProperty(key);
+        return StringUtils.isBlank(fileValue) ? "" : fileValue.trim();
+    }
+
+    private boolean isSparkConfigValid() {
+        return isNotPlaceholder(sparkClient.appid)
+                && isNotPlaceholder(sparkClient.apiKey)
+                && isNotPlaceholder(sparkClient.apiSecret);
+    }
+
+    private boolean isNotPlaceholder(String value) {
+        return StringUtils.isNotBlank(value) && !value.toLowerCase().startsWith("xxxxxxxx");
+    }
+
+    private SparkApiVersion getSparkApiVersion() {
+        String configured = getSparkConfig("SPARK_AI_API_VERSION");
+        if (StringUtils.isBlank(configured)) {
+            return SparkApiVersion.V3_5;
+        }
+        try {
+            return SparkApiVersion.valueOf(configured.trim());
+        } catch (Exception ignored) {
+            log.warn("无效的 SPARK_AI_API_VERSION={}, 回退到默认 V3_5", configured);
+            return SparkApiVersion.V3_5;
+        }
     }
 
 

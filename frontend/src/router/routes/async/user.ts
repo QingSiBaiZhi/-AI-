@@ -1,4 +1,3 @@
-// 用户异步路由
 import { RouteRecordRaw } from "vue-router";
 
 const userRoutes: RouteRecordRaw = {
@@ -16,7 +15,7 @@ const userRoutes: RouteRecordRaw = {
       component: () => import("@/views/home/index.vue"),
       name: "home",
       meta: {
-        title: "主页",
+        title: "首页",
         hidden: false,
         icon: "HomeFilled"
       }
@@ -32,6 +31,16 @@ const userRoutes: RouteRecordRaw = {
       }
     },
     {
+      path: "spot/detail/:id",
+      component: () => import("@/views/user/spotDetail/index.vue"),
+      name: "spotDetail",
+      meta: {
+        title: "景点详情",
+        hidden: true,
+        icon: "MapLocation"
+      }
+    },
+    {
       path: "spot-route",
       component: () => import("@/views/user/spotRoute/index.vue"),
       name: "spotRoute",
@@ -39,6 +48,17 @@ const userRoutes: RouteRecordRaw = {
         title: "景点路线",
         hidden: false,
         icon: "TrendCharts"
+      }
+    },
+    {
+      path: "spot-route/detail/:id",
+      alias: ["/user/spotRoute/detail/:id"],
+      component: () => import("@/views/user/spotRouteDetail/index.vue"),
+      name: "spotRouteDetail",
+      meta: {
+        title: "路线详情",
+        hidden: true,
+        icon: "MapLocation"
       }
     },
     {
@@ -56,9 +76,9 @@ const userRoutes: RouteRecordRaw = {
       component: () => import("@/views/user/message/index.vue"),
       name: "message",
       meta: {
-        title: "旅客留言",
+        title: "旅游留言",
         hidden: false,
-        icon: "Mouse"
+        icon: "ChatDotRound"
       }
     },
     {
@@ -69,6 +89,16 @@ const userRoutes: RouteRecordRaw = {
         title: "旅游攻略",
         hidden: false,
         icon: "Postcard"
+      }
+    },
+    {
+      path: "post/detail/:id",
+      component: () => import("@/views/user/post/postDetail/index.vue"),
+      name: "PostDetail",
+      meta: {
+        title: "攻略详情",
+        hidden: true,
+        icon: "Document"
       }
     },
     {
@@ -96,7 +126,7 @@ const userRoutes: RouteRecordRaw = {
       component: () => import("@/views/user/account/index.vue"),
       name: "account",
       meta: {
-        title: "个人主页",
+        title: "个人中心",
         hidden: true,
         icon: "UserFilled"
       }

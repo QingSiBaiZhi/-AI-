@@ -17,7 +17,7 @@
 
       <div class="order-body">
         <div class="order-field">
-          <span class="field-label">门票 ID：</span>
+          <span class="field-label">门票编号：</span>
           <span class="field-value">{{ order.spotFeeId }}</span>
         </div>
         <div class="order-field">

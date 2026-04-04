@@ -1,4 +1,3 @@
-// 管理员异步路由
 import { RouteRecordRaw } from "vue-router";
 
 const adminRoutes: RouteRecordRaw = {
@@ -62,11 +61,21 @@ const adminRoutes: RouteRecordRaw = {
       }
     },
     {
+      path: "spot-import",
+      component: () => import("@/views/admin/spotImport/index.vue"),
+      name: "spotImport",
+      meta: {
+        title: "景点导入",
+        hidden: true,
+        icon: "UploadFilled"
+      }
+    },
+    {
       path: "spot-route-management",
       component: () => import("@/views/admin/spotRouteManagement/index.vue"),
       name: "spotRouteManagement",
       meta: {
-        title: "景点路线管理",
+        title: "路线管理",
         hidden: false,
         icon: "VideoCameraFilled"
       }
@@ -76,7 +85,7 @@ const adminRoutes: RouteRecordRaw = {
       component: () => import("@/views/admin/spotFeeManagement/index.vue"),
       name: "spotFeeManagement",
       meta: {
-        title: "景点门票管理",
+        title: "门票管理",
         hidden: false,
         icon: "Money"
       }
@@ -86,7 +95,7 @@ const adminRoutes: RouteRecordRaw = {
       component: () => import("@/views/admin/spotOrderManagement/index.vue"),
       name: "spotOrderManagement",
       meta: {
-        title: "景点订单管理",
+        title: "订单管理",
         hidden: false,
         icon: "Notebook"
       }

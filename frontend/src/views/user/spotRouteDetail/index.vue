@@ -1,104 +1,24 @@
 <template>
-  <div class="route-detail">
-    <el-card style="margin-bottom: 10px">
-      <!-- 标题和头像在同一行 -->
-      <div class="header">
-        <h1 style="margin: 0; font-weight: 700; font-size: 24px">路线详情</h1>
-        <el-avatar
-          :src="route.spotRouteAvatar"
-          :size="64"
-          style="border-radius: 8px; margin-left: 16px"
-        />
+  <div class="apple-page route-detail-page">
+    <section class="route-hero apple-card">
+      <img :src="route.spotRouteAvatar || fallbackCover" alt="路线封面" />
+      <div class="route-hero__copy">
+        <p class="kicker">路线详情</p>
+        <h1>{{ route.spotRouteDescription || "景点路线" }}</h1>
+        <p>创建时间：{{ route.createTime || "-" }}</p>
+          <p>管理员编号：{{ route.adminId || "-" }}</p>
       </div>
+    </section>
 
-      <!-- 路线描述 -->
-      <p style="font-size: 16px; color: #666; margin: 16px 0 0 0">
-        {{ route.spotRouteDescription }}
-      </p>
-
-      <!-- 创建时间 -->
-      <p style="font-size: 14px; color: #999; margin: 8px 0 0 0">
-        创建时间：{{ route.createTime }}
-      </p>
-
-      <!-- 管理员ID -->
-      <p style="font-size: 14px; color: #999; margin: 8px 0 0 0">
-        管理员ID：{{ route.adminId }}
-      </p>
-
-      <!-- 分割线 -->
-      <el-divider />
-
-      <!-- 景点列表 -->
-      <div class="spot-list">
-        <h3 style="font-size: 20px; font-weight: 600; margin: 16px 0">
-          包含景点
-        </h3>
-        <!-- 景点名称 -->
-        <p style="font-size: 16px; color: #333; margin: 8px 0">
-          景点名称：{{ route.spotNameList.join(" - ") }}
-        </p>
-        <!-- 路线距离 -->
-        <div v-if="route.spotDistanceList.length > 0">
-          <p
-            v-for="(distance, index) in route.spotDistanceList"
-            :key="index"
-            style="font-size: 16px; color: #666; margin: 8px 0"
-          >
-            第{{ index + 1 }}段路线距离：{{ distance.toFixed(2) }}公里
-          </p>
-        </div>
-      </div>
-    </el-card>
-
-    <!-- 分享对话框 -->
-    <el-dialog v-model="shareDialogVisible" width="400px">
-      <div class="share-dialog-content">
-        <!-- 标题 -->
-        <h3
-          style="
-            font-weight: 700;
-            font-size: 24px;
-            margin: 0;
-            text-align: center;
-          "
-        >
-          分享此路线
-        </h3>
-        <el-divider />
-        <!-- 分享链接 -->
-        <div class="share-section">
-          <p style="margin: 0 0 10px 0; font-weight: 700; font-size: 20px">
-            分享链接：
-          </p>
-          <el-card>
-            <div class="link-container">
-              <span>{{ currentPageUrl }}</span>
-              <el-button type="primary" @click="copyLink">复制</el-button>
-            </div>
-          </el-card>
-        </div>
-        <el-divider />
-        <!-- 二维码分享 -->
-        <div class="share-section">
-          <p style="margin: 0 0 10px 0; font-weight: 700; font-size: 20px">
-            二维码分享：
-          </p>
-          <el-card style="margin: 0 auto">
-            <QRCodeVue3
-              :value="currentPageUrl"
-              :width="200"
-              :height="200"
-              :imageOptions="{
-                hideBackgroundDots: false,
-                imageSize: 0.4,
-                margin: 0
-              }"
-            />
-          </el-card>
-        </div>
-      </div>
-    </el-dialog>
+    <section class="apple-card route-spots">
+      <h2>包含景点</h2>
+      <p>{{ route.spotNameList.join(" · ") || "暂无景点名称数据" }}</p>
+      <ul>
+        <li v-for="(distance, index) in route.spotDistanceList" :key="index">
+          第 {{ index + 1 }} 段：{{ distance.toFixed(2) }} 公里
+        </li>
+      </ul>
+    </section>
   </div>
 </template>
 
@@ -106,16 +26,12 @@
 import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import { ElMessage } from "element-plus";
-import QRCodeVue3 from "qrcode-vue3";
 import { getSpotRouteVoByIdUsingGet } from "@/api/spotRouteController";
-import useClipboard from "vue-clipboard3";
 
-// 使用 `useRoute` 获取当前路由对象
-const $route = useRoute();
-// 获取路由参数中的 id
-const routeId = $route.params.id as string;
+const routeInfo = useRoute();
+const routeId = routeInfo.params.id as string;
+const fallbackCover = "https://pic.yupi.icu/5563/202502241320811.jpg";
 
-// 路线详情数据
 const route = ref({
   spotNameList: [] as string[],
   spotDistanceList: [] as number[],
@@ -125,82 +41,88 @@ const route = ref({
   createTime: ""
 });
 
-// 分享对话框的显示状态
-const shareDialogVisible = ref(false);
-// 当前页面地址
-const currentPageUrl = ref(window.location.href);
-
-// 获取路线详情
 const fetchRouteDetail = async () => {
   try {
     const res = await getSpotRouteVoByIdUsingGet({ id: routeId });
-    if (res.code === 200) {
-      route.value = res.data;
-    } else {
-      ElMessage.error("获取路线详情失败");
+    if (res.code !== 200) {
+      ElMessage.error(res.message || "获取路线详情失败");
+      return;
     }
-  } catch (error) {
+    route.value = res.data;
+  } catch {
     ElMessage.error("获取路线详情失败");
   }
 };
 
-// 复制链接
-const { toClipboard } = useClipboard();
-const copyLink = async () => {
-  try {
-    await toClipboard(currentPageUrl.value);
-    ElMessage.success({
-      message: "链接已复制到剪贴板",
-      duration: 1000
-    });
-  } catch (e) {
-    ElMessage.error("复制失败", e);
-  }
-};
-
-// 页面加载时触发
-onMounted(async () => {
-  await fetchRouteDetail();
+onMounted(() => {
+  fetchRouteDetail();
 });
 </script>
 
-<style lang="scss">
-.route-detail {
+<style scoped lang="scss">
+.route-detail-page {
+  padding-top: 28px;
+  display: grid;
+  gap: 16px;
+}
+
+.route-hero {
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+}
+
+.route-hero img {
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  object-fit: cover;
+}
+
+.route-hero__copy {
   padding: 20px;
+}
 
-  .header {
-    display: flex;
-    align-items: center;
-  }
+.kicker {
+  color: var(--apple-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 12px;
+}
 
-  .spot-list {
-    margin-top: 20px;
-  }
+.route-hero__copy h1 {
+  margin-top: 10px;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.1;
+}
 
-  .share-dialog-content {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+.route-hero__copy p {
+  margin-top: 8px;
+  color: var(--apple-text-secondary);
+}
 
-    .share-section {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+.route-spots {
+  padding: 20px;
+}
 
-    .link-container {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+.route-spots h2 {
+  font-size: 24px;
+}
 
-      span {
-        flex: 1;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-    }
+.route-spots p {
+  margin-top: 10px;
+  color: var(--apple-text-secondary);
+}
+
+.route-spots ul {
+  margin-top: 12px;
+  display: grid;
+  gap: 6px;
+}
+
+@media (max-width: 860px) {
+  .route-hero {
+    grid-template-columns: 1fr;
   }
 }
 </style>

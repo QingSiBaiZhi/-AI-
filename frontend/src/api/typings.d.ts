@@ -1204,6 +1204,7 @@ declare namespace API {
     createTime?: string;
     current?: number;
     favourNum?: number;
+    hasAvatar?: boolean;
     id?: number;
     pageSize?: number;
     sortField?: string;

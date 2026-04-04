@@ -20,7 +20,7 @@
         element-loading-spinner="el-icon-loading"
         element-loading-background="rgba(0, 0, 0, 0.8)"
       >
-        <el-table-column prop="id" label="ID"></el-table-column>
+        <el-table-column prop="id" label="编号"></el-table-column>
         <el-table-column prop="noticeTitle" label="标题"></el-table-column>
         <el-table-column prop="noticeContent" label="公告"></el-table-column>
         <el-table-column prop="createTime" label="发布日期"></el-table-column>

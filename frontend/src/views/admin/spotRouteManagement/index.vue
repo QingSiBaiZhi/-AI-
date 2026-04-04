@@ -13,16 +13,16 @@
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="管理员ID">
+          <el-form-item label="管理员编号">
             <el-input
               id="spotRouteQueryAdminId"
               v-model="queryParams.adminId"
-              placeholder="请输入管理员ID"
+              placeholder="请输入管理员编号"
             />
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="景点ID列表">
+          <el-form-item label="景点编号列表">
             <el-input-tag
               id="spotRouteQuerySpotIds"
               v-model="queryParams.spotIdList"
@@ -46,11 +46,11 @@
     <!-- 景点路线列表表格 -->
     <el-card>
       <el-table :data="spotRouteList" style="width: 100%" :loading="loading">
-        <el-table-column prop="id" label="路线ID" />
+        <el-table-column prop="id" label="路线编号" />
         <el-table-column prop="spotRouteDescription" label="路线描述" />
         <el-table-column
           prop="spotIdList"
-          label="景点ID列表"
+          label="景点编号列表"
           width="200px"
           show-overflow-tooltip
         >
@@ -72,7 +72,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column prop="adminId" label="管理员ID" />
+        <el-table-column prop="adminId" label="管理员编号" />
         <el-table-column prop="createTime" label="创建时间" />
         <el-table-column prop="updateTime" label="更新时间" />
         <el-table-column label="操作" width="200px">
@@ -121,11 +121,11 @@
             v-model="editForm.spotRouteDescription"
           />
         </el-form-item>
-        <el-form-item label="景点ID列表" prop="spotIds">
+        <el-form-item label="景点编号列表" prop="spotIds">
           <el-input-tag
             id="spotRouteEditSpotIds"
             v-model="editForm.spotIdList"
-            placeholder="请输入景点ID"
+            placeholder="请输入景点编号"
             :max="5"
           />
         </el-form-item>
@@ -159,11 +159,11 @@
             v-model="addForm.spotRouteDescription"
           />
         </el-form-item>
-        <el-form-item label="景点ID列表" prop="spotIds">
+        <el-form-item label="景点编号列表" prop="spotIds">
           <el-input-tag
             id="spotRouteAddSpotIds"
             v-model="addForm.spotIdList"
-            placeholder="请输入景点ID"
+            placeholder="请输入景点编号"
             :max="5"
           />
         </el-form-item>

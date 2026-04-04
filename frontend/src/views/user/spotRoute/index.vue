@@ -1,105 +1,172 @@
 <template>
-  <div class="route-list">
-    <el-row :gutter="16">
-      <el-col :span="8" v-for="item in routeList" :key="item.id">
-        <el-card style="margin-bottom: 16px">
-          <el-link @click="goRouteDetail(item.id)" :underline="false">
-            <el-avatar
-              :src="item.spotRouteAvatar"
-              size="large"
-              style="margin-right: 10px"
-            />
-            <div class="content">
-              <div class="title">{{ item.spotRouteDescription }}</div>
-              <div class="description">
-                <div>创建时间: {{ item.createTime }}</div>
-                <div>管理员ID: {{ item.adminId }}</div>
-              </div>
-            </div>
-          </el-link>
-        </el-card>
-      </el-col>
-    </el-row>
+  <div class="apple-page route-page">
+    <header class="route-header">
+      <h1 class="apple-page-title">景点路线</h1>
+      <p class="apple-page-subtitle">
+        对比现有路线方案，结合 AI 建议快速完成个性化行程规划。
+      </p>
+      <div class="route-actions">
+        <el-button type="primary" @click="goAiTalk">前往 AI 对话</el-button>
+      </div>
+    </header>
 
-    <!-- 分页组件 -->
-    <el-pagination
-      style="margin-top: 20px; text-align: center"
-      background
-      layout="prev, pager, next"
-      :total="total"
-      :page-size="pageSize"
-      :current-page="currentPage"
-      @current-change="handlePageChange"
+    <section v-loading="loading" class="route-grid">
+      <article v-for="item in routeList" :key="item.id" class="route-card">
+        <div class="route-card__cover">
+          <img :src="item.spotRouteAvatar || fallbackCover" :alt="item.spotRouteDescription" />
+        </div>
+        <div class="route-card__body">
+          <h3>{{ item.spotRouteDescription || "景点路线" }}</h3>
+          <p>创建时间：{{ item.createTime || "-" }}</p>
+          <p>管理员编号：{{ item.adminId || "-" }}</p>
+          <el-button text type="primary" @click="goRouteDetail(item.id)">
+            查看路线详情
+          </el-button>
+        </div>
+      </article>
+    </section>
+
+    <el-empty
+      v-if="!loading && routeList.length === 0"
+      description="暂无路线数据"
     />
+
+    <footer class="pager">
+      <el-pagination
+        v-model:current-page="currentPage"
+        :page-size="pageSize"
+        layout="prev, pager, next, jumper"
+        :total="total"
+        @current-change="handlePageChange"
+      />
+    </footer>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
-import { listSpotRouteVoByPageUsingPost } from "@/api/spotRouteController";
 import { ElMessage } from "element-plus";
+import { listSpotRouteVoByPageUsingPost } from "@/api/spotRouteController";
 
-const $router = useRouter();
+const router = useRouter();
+const fallbackCover = "https://pic.yupi.icu/5563/202502241320811.jpg";
 
-// 分页相关数据
 const currentPage = ref(1);
-const pageSize = ref(10);
+const pageSize = ref(12);
 const total = ref(0);
-const routeList = ref([]);
+const routeList = ref<any[]>([]);
+const loading = ref(false);
 
-// 获取景点路线列表
 const fetchRouteList = async () => {
+  loading.value = true;
   try {
     const response = await listSpotRouteVoByPageUsingPost({
       current: currentPage.value,
       pageSize: pageSize.value
     });
-    routeList.value = response.data.records;
-    total.value = response.data.total;
-  } catch (error) {
-    ElMessage.error("Failed to fetch route list:", error);
+
+    if (response.code !== 200) {
+      ElMessage.error(response.message || "获取路线列表失败");
+      return;
+    }
+
+    routeList.value = response.data.records || [];
+    total.value = Number(response.data.total) || 0;
+  } catch {
+    ElMessage.error("获取路线列表失败");
+  } finally {
+    loading.value = false;
   }
 };
 
-// 分页切换
 const handlePageChange = (page: number) => {
   currentPage.value = page;
   fetchRouteList();
 };
 
-// 跳转到路线详情页
 const goRouteDetail = (id: number) => {
-  $router.push(`/user/spotRoute/detail/${id}`);
+  router.push(`/user/spot-route/detail/${id}`);
 };
 
-// 组件挂载时加载数据
+const goAiTalk = () => {
+  router.push({ name: "AiTalk" });
+};
+
 onMounted(() => {
   fetchRouteList();
 });
 </script>
 
 <style scoped lang="scss">
-.route-list .content {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+.route-page {
+  padding-top: 28px;
+}
+
+.route-actions {
+  margin-top: 18px;
+}
+
+.route-grid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.route-card {
+  border: 1px solid var(--apple-border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: var(--apple-shadow-sm);
+}
+
+.route-card__cover {
+  aspect-ratio: 16 / 9;
+}
+
+.route-card__cover img {
+  width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
-.route-list .title {
-  font-size: 18px;
-  font-weight: bold;
-  margin-left: 10px;
+.route-card__body {
+  padding: 16px;
 }
 
-.route-list .description {
+.route-card__body h3 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.route-card__body p {
+  margin-top: 6px;
+  color: var(--apple-text-secondary);
   font-size: 14px;
-  margin: 10px 0 0 10px;
-  color: #888;
+}
 
-  div {
-    margin-bottom: 5px; // 增加行间距
+.route-card__body :deep(.el-button) {
+  margin-top: 8px;
+  padding-left: 0;
+}
+
+.pager {
+  margin-top: 28px;
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 1080px) {
+  .route-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .route-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

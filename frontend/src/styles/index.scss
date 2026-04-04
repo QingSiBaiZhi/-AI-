@@ -1,26 +1,112 @@
-// 引入清除默认样式
-@import './reset.scss';
+@import "./reset.scss";
 @import "./variable.scss";
 
-//滚动条外观设置
+html,
+body,
+#app {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--apple-font-family);
+  line-height: 1.5;
+  color: var(--apple-text);
+  background: var(--apple-bg);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
 ::-webkit-scrollbar {
-  width: 12px;
-  height: 8px;
-  background-color: #f5f5f5; /* 滚动条背景颜色 */
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: $base-menu-background;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  width: 12px;
-  background: linear-gradient(45deg, #009DDC 20%, #82E0F7 40%, #97FFFF 90%);
-  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
-/* 鼠标悬停在滚动条上时滑块的样式 */
 ::-webkit-scrollbar-thumb:hover {
-  background: #ff0000;
+  background: rgba(0, 0, 0, 0.28);
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
+.apple-page {
+  max-width: var(--apple-content-max);
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+}
+
+.apple-page-title {
+  font-size: clamp(30px, 4vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+
+.apple-page-subtitle {
+  color: var(--apple-text-secondary);
+  font-size: 18px;
+  line-height: 1.55;
+  max-width: 760px;
+}
+
+.apple-card {
+  background: var(--apple-surface);
+  border: 1px solid var(--apple-border);
+  border-radius: var(--apple-radius-md);
+  box-shadow: var(--apple-shadow-sm);
+}
+
+.apple-section {
+  margin-top: 44px;
+}
+
+// Element Plus visual unification
+.el-card {
+  border-radius: var(--apple-radius-md);
+  border: 1px solid var(--apple-border);
+  box-shadow: var(--apple-shadow-sm);
+}
+
+.el-table {
+  border-radius: var(--apple-radius-sm);
+  overflow: hidden;
+  --el-table-header-bg-color: #fafafc;
+  --el-table-tr-bg-color: #fff;
+  --el-table-border-color: #ececf0;
+}
+
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  border-radius: 12px;
+}
+
+.el-button {
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.el-pagination {
+  --el-pagination-button-bg-color: #fff;
+  --el-pagination-hover-color: var(--apple-accent);
+}

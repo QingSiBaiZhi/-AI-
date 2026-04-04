@@ -93,6 +93,12 @@ public class SpotQueryRequest extends PageRequest implements Serializable {
      * adminId
      */
     private Long adminId;
+
+    /**
+     * 是否具备景点封面图（true=有，false=无）
+     */
+    @TableField(exist = false)
+    private Boolean hasAvatar;
     
     private static final long serialVersionUID = 1L;
     public Long getId() {
@@ -213,5 +219,13 @@ public class SpotQueryRequest extends PageRequest implements Serializable {
     
     public void setMaxCount(Integer maxCount) {
         this.maxCount = maxCount;
+    }
+
+    public Boolean getHasAvatar() {
+        return hasAvatar;
+    }
+
+    public void setHasAvatar(Boolean hasAvatar) {
+        this.hasAvatar = hasAvatar;
     }
 }

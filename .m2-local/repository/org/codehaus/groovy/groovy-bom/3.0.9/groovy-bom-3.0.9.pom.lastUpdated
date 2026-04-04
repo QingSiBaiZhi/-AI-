@@ -1,0 +1,9 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Wed Apr 01 20:25:59 CST 2026
+https\://oss.sonatype.org/content/repositories/snapshots/.lastUpdated=1775046355677
+https\://repo.maven.apache.org/maven2/.lastUpdated=1775046359884
+https\://oss.sonatype.org/content/repositories/snapshots/.error=
+https\://repo.spring.io/milestone/.error=
+https\://repo.spring.io/milestone/.lastUpdated=1775046359205
+https\://repo.spring.io/snapshot/.error=
+https\://repo.spring.io/snapshot/.lastUpdated=1775046359574

@@ -13,9 +13,11 @@ import com.xiaobaitiao.springbootinit.model.enums.FileUploadBizEnum;
 import com.xiaobaitiao.springbootinit.service.UserService;
 import java.io.File;
 import java.util.Arrays;
+import java.util.Locale;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,10 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * 文件接口
- *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ * File upload controller.
  */
 @RestController
 @RequestMapping("/file")
@@ -43,41 +42,44 @@ public class FileController {
     private CosManager cosManager;
 
     /**
-     * 文件上传
-     *
-     * @param multipartFile
-     * @param uploadFileRequest
-     * @param request
-     * @return
+     * Upload file.
      */
     @PostMapping("/upload")
     public BaseResponse<String> uploadFile(@RequestPart("file") MultipartFile multipartFile,
             UploadFileRequest uploadFileRequest, HttpServletRequest request) {
-        String biz = uploadFileRequest.getBiz();
+        String biz = uploadFileRequest == null ? null : uploadFileRequest.getBiz();
         FileUploadBizEnum fileUploadBizEnum = FileUploadBizEnum.getEnumByValue(biz);
         if (fileUploadBizEnum == null) {
             throw new BusinessException(ErrorCode.PARAMS_ERROR);
         }
         validFile(multipartFile, fileUploadBizEnum);
         User loginUser = userService.getLoginUser(request);
-        // 文件目录：根据业务、用户来划分
+
+        String originalFilename = FileUtil.getName(multipartFile.getOriginalFilename());
+        if (StringUtils.isBlank(originalFilename)) {
+            originalFilename = "avatar";
+        }
         String uuid = RandomStringUtils.randomAlphanumeric(8);
-        String filename = uuid + "-" + multipartFile.getOriginalFilename();
+        String filename = uuid + "-" + originalFilename;
         String filepath = String.format("/%s/%s/%s", fileUploadBizEnum.getValue(), loginUser.getId(), filename);
+
+        String fileSuffix = FileUtil.getSuffix(originalFilename);
+        String tempFileSuffix = StringUtils.isBlank(fileSuffix)
+                ? ".tmp"
+                : "." + fileSuffix.toLowerCase(Locale.ROOT);
+
         File file = null;
         try {
-            // 上传文件
-            file = File.createTempFile(filepath, null);
+            // The temp file prefix cannot contain path separators on Windows.
+            file = File.createTempFile("upload-", tempFileSuffix);
             multipartFile.transferTo(file);
             cosManager.putObject(filepath, file);
-            // 返回可访问地址
             return ResultUtils.success(FileConstant.COS_HOST + filepath);
         } catch (Exception e) {
             log.error("file upload error, filepath = " + filepath, e);
             throw new BusinessException(ErrorCode.SYSTEM_ERROR, "上传失败");
         } finally {
             if (file != null) {
-                // 删除临时文件
                 boolean delete = file.delete();
                 if (!delete) {
                     log.error("file delete error, filepath = {}", filepath);
@@ -87,19 +89,19 @@ public class FileController {
     }
 
     /**
-     * 校验文件
-     *
-     * @param multipartFile
-     * @param fileUploadBizEnum 业务类型
+     * Validate file.
      */
     private void validFile(MultipartFile multipartFile, FileUploadBizEnum fileUploadBizEnum) {
-        // 文件大小
         long fileSize = multipartFile.getSize();
-        // 文件后缀
         String fileSuffix = FileUtil.getSuffix(multipartFile.getOriginalFilename());
-        final long ONE_M = 1024 * 1024L;
+        if (StringUtils.isBlank(fileSuffix)) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "文件类型错误");
+        }
+        fileSuffix = fileSuffix.toLowerCase(Locale.ROOT);
+
+        final long oneM = 1024 * 1024L;
         if (FileUploadBizEnum.USER_AVATAR.equals(fileUploadBizEnum)) {
-            if (fileSize > ONE_M) {
+            if (fileSize > oneM) {
                 throw new BusinessException(ErrorCode.PARAMS_ERROR, "文件大小不能超过 1M");
             }
             if (!Arrays.asList("jpeg", "jpg", "svg", "png", "webp").contains(fileSuffix)) {

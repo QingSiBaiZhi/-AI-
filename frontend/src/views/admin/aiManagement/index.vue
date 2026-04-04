@@ -4,11 +4,11 @@
     <el-card style="margin-bottom: 10px">
       <el-row :gutter="10">
         <el-col :span="6">
-          <el-form-item label="用户ID">
+          <el-form-item label="用户编号">
             <el-input
               id="aiQueryUserId"
               v-model="queryParams.userId"
-              placeholder="请输入用户ID"
+              placeholder="请输入用户编号"
             />
           </el-form-item>
         </el-col>
@@ -44,11 +44,11 @@
       <el-table :data="aiMessageList" style="width: 100%" :loading="loading">
         <el-table-column
           prop="id"
-          label="ID"
+          label="编号"
           width="80"
           show-overflow-tooltip
         />
-        <el-table-column prop="userId" label="用户ID" width="100" />
+        <el-table-column prop="userId" label="用户编号" width="100" />
         <el-table-column
           prop="userInputText"
           label="用户输入"
@@ -127,7 +127,7 @@
       @close="addDialogClosed"
     >
       <el-form :model="addForm" ref="addFormRef" label-width="100px">
-        <el-form-item label="用户ID" prop="userId">
+        <el-form-item label="用户编号" prop="userId">
           <el-input id="aiAddUserId" v-model="addForm.userId" />
         </el-form-item>
         <el-form-item label="用户输入" prop="userInputText">

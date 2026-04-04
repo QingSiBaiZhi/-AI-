@@ -1,65 +1,64 @@
 <template>
-  <div class="rank-container">
-    <!-- ECharts 图表 -->
-    <div ref="chartRef" class="chart-container"></div>
+  <div class="apple-page ranking-page">
+    <header>
+      <h1 class="apple-page-title">热门景点</h1>
+      <p class="apple-page-subtitle">
+        基于景点浏览量的热度分析，帮助你快速把握旅行趋势。
+      </p>
+    </header>
 
-    <!-- ElementPlus 表格展示排行榜 -->
-    <el-table :data="rankList" style="width: 900px" stripe border>
-      <el-table-column type="index" label="排行" width="100" />
-      <el-table-column prop="spotName" label="景点名称" width="150" />
-      <el-table-column prop="spotLocation" label="景点坐标" width="200" />
-      <el-table-column prop="viewNum" label="浏览量" width="125" />
-      <el-table-column prop="favourNum" label="收藏量" width="125" />
-      <el-table-column prop="createTime" label="创建时间" width="200" />
-    </el-table>
+    <section class="chart-shell apple-card">
+      <div ref="chartRef" class="chart-container"></div>
+    </section>
+
+    <section class="table-shell apple-card">
+      <el-table :data="rankList" stripe border>
+        <el-table-column type="index" label="序号" width="70" />
+        <el-table-column prop="spotName" label="景点名称" min-width="170" />
+        <el-table-column prop="spotLocation" label="景点位置" min-width="220" />
+        <el-table-column prop="viewNum" label="浏览量" width="110" />
+        <el-table-column prop="favourNum" label="收藏量" width="120" />
+        <el-table-column prop="createTime" label="创建时间" min-width="180" />
+      </el-table>
+    </section>
   </div>
 </template>
 
-<script setup>
-import { ref, onMounted } from "vue";
+<script setup lang="ts">
+import { nextTick, onMounted, onUnmounted, ref } from "vue";
 import * as echarts from "echarts";
-import { ElMessage, ElTable, ElTableColumn } from "element-plus";
+import { ElMessage } from "element-plus";
 import { getTop10SpotsByViewsUsingGet } from "@/api/spotController";
 
-// 排行榜数据
-const rankList = ref([]);
+const rankList = ref<any[]>([]);
+const chartRef = ref<HTMLElement | null>(null);
+let chart: echarts.ECharts | null = null;
 
-// ECharts 图表 DOM 引用
-const chartRef = ref(null);
-
-// 获取排行榜数据
-const fetchRankList = async () => {
-  try {
-    const res = await getTop10SpotsByViewsUsingGet();
-    rankList.value = res.data;
-
-    // 渲染 ECharts 饼图
-    renderChart(res.data);
-  } catch (error) {
-    ElMessage.error("获取排行榜数据失败:", error);
+const renderChart = (data: any[]) => {
+  if (!chartRef.value) return;
+  if (!chart) {
+    chart = echarts.init(chartRef.value);
   }
-};
-
-// 渲染 ECharts 饼图
-const renderChart = (data) => {
-  const chart = echarts.init(chartRef.value);
 
   const pieData = data.map((item) => ({
     name:
-      item.spotName.length > 10
-        ? item.spotName.slice(0, 10) + "..."
-        : item.spotName,
-    value: item.viewNum
+      item.spotName?.length > 12
+        ? `${item.spotName.slice(0, 12)}...`
+        : item.spotName || "未知",
+    value: item.viewNum || 0
   }));
 
-  const option = {
+  chart.setOption({
     title: {
-      text: "热门景点浏览量分布",
-      left: "center"
+      text: "浏览量分布",
+      left: "center",
+      textStyle: {
+        color: "#1d1d1f"
+      }
     },
     tooltip: {
       trigger: "item",
-      formatter: "{b}: {c} ({d}%)" // 显示景点名称、浏览量、占比
+      formatter: "{b}: {c} ({d}%)"
     },
     legend: {
       orient: "vertical",
@@ -67,51 +66,66 @@ const renderChart = (data) => {
     },
     series: [
       {
-        name: "浏览量",
         type: "pie",
-        radius: "55%", // 饼图大小
-        center: ["50%", "50%"], // 居中显示
+        radius: ["34%", "62%"],
+        center: ["56%", "54%"],
         data: pieData,
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: "rgba(0, 0, 0, 0.5)"
-          }
+        padAngle: 1,
+        itemStyle: {
+          borderRadius: 4
         }
       }
     ]
-  };
-
-  chart.setOption(option);
+  });
 };
 
-// 页面加载时获取数据
+const fetchRankList = async () => {
+  try {
+    const res = await getTop10SpotsByViewsUsingGet();
+    if (res.code !== 200) {
+      ElMessage.error(res.message || "获取热门景点数据失败");
+      return;
+    }
+    rankList.value = res.data || [];
+    await nextTick();
+    renderChart(rankList.value);
+  } catch {
+    ElMessage.error("获取热门景点数据失败");
+  }
+};
+
+const handleResize = () => {
+  chart?.resize();
+};
+
 onMounted(() => {
   fetchRankList();
+  window.addEventListener("resize", handleResize);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("resize", handleResize);
+  chart?.dispose();
 });
 </script>
 
-<style scoped>
-.rank-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 20px;
-  max-width: 1200px;
-  margin: 0 auto;
+<style scoped lang="scss">
+.ranking-page {
+  padding-top: 28px;
+}
+
+.chart-shell {
+  margin-top: 22px;
+  padding: 16px;
 }
 
 .chart-container {
   width: 100%;
-  height: 500px;
-  margin-bottom: 20px;
+  height: 420px;
 }
 
-h1 {
-  text-align: center;
-  margin-bottom: 20px;
-  font-size: 24px;
-  color: #333;
+.table-shell {
+  margin-top: 18px;
+  padding: 10px;
 }
 </style>

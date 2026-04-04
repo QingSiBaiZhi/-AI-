@@ -1,63 +1,113 @@
 <template>
-  <div class="layout_container">
-    <!-- 左侧导航栏 -->
-    <aside class="layout_slider" :class="{ collapse: isCollapse }">
-      <!-- Logo -->
-      <div class="slider_header">
-        <div class="logo_wrapper">
-          <img src="/logo.png" alt="Logo" class="logo_img" />
-          <div class="logo_text" v-show="!isCollapse">
-            <h1>AI 旅游推荐平台</h1>
-            <p>Trip Agent</p>
-          </div>
-        </div>
-      </div>
+  <div class="apple-layout">
+    <header class="top-nav" :class="{ 'top-nav--scrolled': isScrolled }">
+      <div class="top-nav__inner">
+        <router-link class="brand" :to="homePath">
+          <img :src="setting.logo" alt="平台标识" class="brand__logo" />
+          <span class="brand__name">{{ setting.title }}</span>
+        </router-link>
 
-      <!-- 导航菜单 -->
-      <el-scrollbar class="menu_scrollbar">
         <el-menu
-          :default-active="activeMenu"
-          background-color="#ffffff"
-          text-color="#64748b"
-          active-text-color="#3498db"
-          :unique-opened="true"
-          :collapse="isCollapse"
-          :collapse-transition="false"
-          class="side-menu"
+          class="desktop-menu"
+          mode="horizontal"
+          :default-active="activeMenuPath"
+          :ellipsis="false"
+          @select="onSelect"
         >
-          <!-- 根据路由动态生成菜单 -->
-          <Menu :menuList="userStore.menuRoutes"></Menu>
+          <template v-for="entry in navEntries" :key="entry.key">
+            <el-menu-item v-if="entry.type === 'item'" :index="entry.path">
+              {{ entry.title }}
+            </el-menu-item>
+            <el-sub-menu v-else :index="entry.key">
+              <template #title>{{ entry.title }}</template>
+              <el-menu-item
+                v-for="child in entry.children"
+                :key="child.path"
+                :index="child.path"
+              >
+                {{ child.title }}
+              </el-menu-item>
+            </el-sub-menu>
+          </template>
         </el-menu>
-      </el-scrollbar>
 
-      <!-- 底部用户信息 -->
-      <div class="slider_footer">
-        <div class="user_info">
-          <el-avatar :size="36" :icon="userStore.avatar ? undefined : 'UserFilled'">
-            <img v-if="userStore.avatar" :src="userStore.avatar" alt="avatar" />
-          </el-avatar>
-          <div class="user_detail" v-show="!isCollapse">
-            <span class="username">{{ userStore.userName || '游客' }}</span>
-            <span class="role">{{ userStore.userRole === 'admin' ? '管理员' : '普通用户' }}</span>
-          </div>
+        <div class="top-nav__actions">
+          <el-button
+            class="mobile-trigger"
+            text
+            @click="mobileDrawer = true"
+            aria-label="打开菜单"
+          >
+            <el-icon><Menu /></el-icon>
+          </el-button>
+
+          <el-dropdown trigger="click">
+            <div class="user-chip">
+              <el-avatar
+                :src="userStore.avatar || undefined"
+                :size="30"
+                class="user-chip__avatar"
+              />
+              <span class="user-chip__name">{{ userStore.userName || "用户" }}</span>
+              <el-icon><ArrowDown /></el-icon>
+            </div>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="goRoleHome">
+                  返回首页
+                </el-dropdown-item>
+                <el-dropdown-item @click="goAccount">
+                  个人中心
+                </el-dropdown-item>
+                <el-dropdown-item divided @click="handleLogout">
+                  退出登录
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </div>
-        <button 
-          @click="handleLogout" 
-          class="logout_btn" 
-          :disabled="logoutLoading"
-          title="退出登录"
-        >
-          <el-icon v-if="!logoutLoading"><SwitchButton /></el-icon>
-          <el-icon v-else class="is-loading"><Loading /></el-icon>
-          <span v-show="!isCollapse">{{ logoutLoading ? '退出中...' : '退出登录' }}</span>
-        </button>
       </div>
-    </aside>
+    </header>
 
-    <!-- 主内容区 -->
-    <main class="layout_main">
+    <el-drawer
+      v-model="mobileDrawer"
+      title="菜单"
+      direction="ltr"
+      size="280px"
+      class="mobile-drawer"
+    >
+      <el-menu
+        class="mobile-menu"
+        :default-active="activeMenuPath"
+        @select="onSelectMobile"
+      >
+        <template v-for="entry in navEntries" :key="entry.key">
+          <el-menu-item v-if="entry.type === 'item'" :index="entry.path">
+            {{ entry.title }}
+          </el-menu-item>
+          <el-sub-menu v-else :index="entry.key">
+            <template #title>{{ entry.title }}</template>
+            <el-menu-item
+              v-for="child in entry.children"
+              :key="child.path"
+              :index="child.path"
+            >
+              {{ child.title }}
+            </el-menu-item>
+          </el-sub-menu>
+        </template>
+      </el-menu>
+      <div class="mobile-drawer__actions">
+        <el-button class="mobile-btn" @click="goAccount">个人中心</el-button>
+        <el-button class="mobile-btn" type="danger" plain @click="handleLogout">
+          退出登录
+        </el-button>
+      </div>
+    </el-drawer>
+
+    <main class="layout-main">
       <router-view v-slot="{ Component }">
-        <transition name="fade" mode="out-in">
+        <transition name="page-fade" mode="out-in">
           <component :is="Component" />
         </transition>
       </router-view>
@@ -66,374 +116,363 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { useRoute } from "vue-router";
-// 菜单组件
-import Menu from "./menu/index.vue";
-import userUserStore from "@/store/modules/user";
+import { ArrowDown, Menu } from "@element-plus/icons-vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import setting from "@/setting";
+import useUserStore from "@/store/modules/user";
 
-const userStore = userUserStore();
-const $route = useRoute();
+interface NavItem {
+  type: "item";
+  key: string;
+  title: string;
+  path: string;
+}
 
-// 侧边栏折叠状态
-const isCollapse = ref(false);
+interface NavGroup {
+  type: "group";
+  key: string;
+  title: string;
+  children: NavItem[];
+}
 
-// 计算当前激活的菜单项
-const activeMenu = computed(() => $route.path);
+type NavEntry = NavItem | NavGroup;
 
-// 登出加载状态
-const logoutLoading = ref(false);
+const userStore = useUserStore();
+const route = useRoute();
+const router = useRouter();
 
-// 处理登出
+const mobileDrawer = ref(false);
+const isScrolled = ref(false);
+
+const homePath = computed(() => {
+  return userStore.userRole === "admin" ? "/admin/user-management" : "/user/home";
+});
+
+const normalizePath = (path: string) => {
+  if (!path) return "/";
+  return path.startsWith("/") ? path : `/${path}`;
+};
+
+const joinPath = (parentPath: string, childPath: string) => {
+  const child = normalizePath(childPath);
+  if (childPath.startsWith("/")) return child;
+  const parent = normalizePath(parentPath).replace(/\/$/, "");
+  return `${parent}${child === "/" ? "" : child}`;
+};
+
+const dedupeItems = (items: NavItem[]) => {
+  const map = new Map<string, NavItem>();
+  items.forEach((item) => {
+    if (!map.has(item.path)) {
+      map.set(item.path, item);
+    }
+  });
+  return Array.from(map.values());
+};
+
+const buildEntries = (routes: any[], parentPath = ""): NavEntry[] => {
+  const entries: NavEntry[] = [];
+
+  routes.forEach((record) => {
+    const fullPath = joinPath(parentPath, record.path || "/");
+    const title = String(record.meta?.title || record.name || fullPath);
+    const hidden = record.meta?.hidden === true;
+    const children = Array.isArray(record.children) ? record.children : [];
+
+    if (children.length > 0) {
+      const childEntries = buildEntries(children, fullPath);
+      const childItems = dedupeItems(
+        childEntries.flatMap((entry) =>
+          entry.type === "item" ? [entry] : entry.children
+        )
+      );
+
+      if (hidden) {
+        entries.push(...childItems);
+        return;
+      }
+
+      if (childItems.length > 1) {
+        entries.push({
+          type: "group",
+          key: `group:${fullPath}`,
+          title,
+          children: childItems
+        });
+        return;
+      }
+
+      if (childItems.length === 1) {
+        entries.push(childItems[0]);
+        return;
+      }
+    }
+
+    if (!hidden) {
+      entries.push({
+        type: "item",
+        key: `item:${fullPath}`,
+        title,
+        path: fullPath
+      });
+    }
+  });
+
+  return entries;
+};
+
+const flattenToItems = (entries: NavEntry[]) => {
+  return dedupeItems(
+    entries.flatMap((entry) =>
+      entry.type === "item" ? [entry] : entry.children
+    )
+  );
+};
+
+const navEntries = computed<NavEntry[]>(() => {
+  const built = buildEntries(userStore.menuRoutes as any[]);
+  const allItems = flattenToItems(built);
+
+  if (userStore.userRole === "admin") {
+    const userItems = allItems.filter((item) => item.path.startsWith("/user/"));
+    const adminItems = allItems.filter((item) => item.path.startsWith("/admin/"));
+    const otherItems = allItems.filter(
+      (item) =>
+        !item.path.startsWith("/user/") && !item.path.startsWith("/admin/")
+    );
+
+    const entries: NavEntry[] = [...otherItems, ...userItems];
+
+    if (adminItems.length > 0) {
+      entries.push({
+        type: "group",
+        key: "group:admin-management",
+        title: "管理",
+        children: adminItems
+      });
+    }
+
+    return entries;
+  }
+
+  return allItems;
+});
+
+const allMenuPaths = computed(() =>
+  navEntries.value.flatMap((entry) =>
+    entry.type === "item" ? [entry.path] : entry.children.map((item) => item.path)
+  )
+);
+
+const matchPath = (currentPath: string, targetPath: string) =>
+  currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
+
+const activeMenuPath = computed(() => {
+  const matched = allMenuPaths.value
+    .filter((path) => matchPath(route.path, path))
+    .sort((a, b) => b.length - a.length);
+  return matched[0] || "";
+});
+
+const onSelect = (path: string) => {
+  if (path) {
+    router.push(path);
+  }
+};
+
+const onSelectMobile = (path: string) => {
+  onSelect(path);
+  mobileDrawer.value = false;
+};
+
+const goAccount = () => {
+  router.push("/user/account");
+  mobileDrawer.value = false;
+};
+
+const goRoleHome = () => {
+  router.push(homePath.value);
+  mobileDrawer.value = false;
+};
+
 const handleLogout = async () => {
-  console.log("[退出按钮被点击]", logoutLoading.value);
-  
-  if (logoutLoading.value) {
-    console.log("[退出中，阻止重复点击]");
-    return;
-  }
-  
-  try {
-    logoutLoading.value = true;
-    console.log("开始退出登录...");
-    
-    // 调用 store 的登出方法 (内部已清理所有状态和存储)
-    await userStore.userLogout();
-    
-    console.log("退出登录成功，跳转到登录页");
-    
-    // 使用 window.location.href 强制跳转，避免路由 matcher 已被重置的问题
-    window.location.href = '/login';
-  } catch (error) {
-    console.error("登出失败:", error);
-  } finally {
-    logoutLoading.value = false;
-  }
+  await userStore.userLogout();
+  window.location.href = "/login";
 };
-</script>
-<script lang="ts">
-export default {
-  name: "Layout"
+
+const onScroll = () => {
+  isScrolled.value = window.scrollY > 8;
 };
+
+onMounted(() => {
+  window.addEventListener("scroll", onScroll, { passive: true });
+});
+
+onUnmounted(() => {
+  window.removeEventListener("scroll", onScroll);
+});
 </script>
 
 <style scoped lang="scss">
-// SCSS 变量定义
-$primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-$info-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-$sidebar-width: 280px;
-$sidebar-collapsed-width: 64px;
-$border-color: #e2e8f0;
-$hover-bg: #f1f5f9;
-$active-bg: $primary-gradient;
+.apple-layout {
+  min-height: 100vh;
+  background: var(--apple-bg);
+}
 
-.layout_container {
-  display: flex;
-  width: 100%;
-  height: 100vh;
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  backdrop-filter: saturate(180%) blur(24px);
+  background: rgba(250, 250, 252, 0.78);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+
+  &--scrolled {
+    border-bottom-color: rgba(210, 210, 215, 0.9);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  }
+}
+
+.top-nav__inner {
+  height: var(--apple-nav-height);
+  max-width: var(--apple-content-max);
+  margin: 0 auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 24px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand__logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.brand__name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--apple-text);
+  white-space: nowrap;
+}
+
+:deep(.desktop-menu.el-menu--horizontal) {
+  border-bottom: none;
+  background: transparent;
+  min-width: 0;
+
+  .el-menu-item,
+  .el-sub-menu__title {
+    height: var(--apple-nav-height);
+    border-bottom: 2px solid transparent;
+    color: var(--apple-text-secondary);
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+
+  .el-menu-item:hover,
+  .el-sub-menu__title:hover,
+  .el-menu-item.is-active {
+    color: var(--apple-text);
+  }
+
+  .el-menu-item.is-active {
+    border-bottom-color: var(--apple-accent);
+  }
+}
+
+.top-nav__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--apple-border);
+  background: #fff;
+  cursor: pointer;
+  max-width: 220px;
+}
+
+.user-chip__avatar {
+  flex-shrink: 0;
+}
+
+.user-chip__name {
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--apple-text);
+  font-size: 13px;
+}
 
-  // 左侧导航栏
-  .layout_slider {
-    width: $sidebar-width;
-    height: 100vh;
-    background: #ffffff;
-    border-right: 1px solid $border-color;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    transition: width 0.3s ease;
+.mobile-trigger {
+  display: none;
+  font-size: 20px;
+  color: var(--apple-text);
+}
 
-    // 折叠状态
-    &.collapse {
-      width: $sidebar-collapsed-width;
-    }
+.layout-main {
+  min-height: calc(100vh - var(--apple-nav-height));
+}
 
-    // Logo 区域
-    .slider_header {
-      padding: 20px;
-      border-bottom: 1px solid $border-color;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: $primary-gradient;
-      min-height: 80px;
-      
-      .logo_wrapper {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        
-        .logo_img {
-          width: 40px;
-          height: 40px;
-          border-radius: 8px;
-          object-fit: cover;
-          background: white;
-          flex-shrink: 0;
-        }
-        
-        .logo_text {
-          h1 {
-            font-size: 16px;
-            font-weight: bold;
-            color: white;
-            margin: 0;
-            white-space: nowrap;
-          }
-          
-          p {
-            font-size: 11px;
-            color: rgba(255, 255, 255, 0.8);
-            margin: 4px 0 0 0;
-            white-space: nowrap;
-          }
-        }
-      }
-    }
+.page-fade-enter-active,
+.page-fade-leave-active {
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
 
-    // 菜单滚动区域
-    .menu_scrollbar {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      
-      :deep(.el-scrollbar__view) {
-        height: 100%;
-      }
-      
-      :deep(.el-scrollbar__bar) {
-        &.is-horizontal {
-          display: none;
-        }
-        
-        &.is-vertical {
-          background: rgba(0, 0, 0, 0.05);
-          
-          .el-scrollbar__thumb {
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 4px;
-            
-            &:hover {
-              background: rgba(0, 0, 0, 0.3);
-            }
-          }
-        }
-      }
-    }
+.page-fade-enter-from,
+.page-fade-leave-to {
+  opacity: 0;
+  transform: translateY(8px);
+}
 
-    // 菜单项样式
-    :deep(.side-menu) {
-      border-right: none;
-      background: transparent;
-      
-      .el-menu-item, .el-sub-menu__title {
-        height: 48px;
-        line-height: 48px;
-        margin: 4px 0;
-        border-radius: 12px;
-        transition: all 0.2s ease;
-        color: #64748b;
-        padding: 0 12px !important;
-        
-        &:hover {
-          background-color: $hover-bg;
-          color: #3498db;
-        }
-        
-        &.is-active {
-          background: $active-bg;
-          color: white;
-          
-          .el-icon {
-            color: white;
-          }
-        }
-        
-        .el-icon {
-          font-size: 18px;
-          margin-right: 12px;
-          color: #64748b;
-          width: 36px;
-          height: 36px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          background: $hover-bg;
-          border-radius: 8px;
-          transition: all 0.2s ease;
-        }
-        
-        span {
-          font-size: 14px;
-          font-weight: 500;
-        }
-      }
-      
-      // 子菜单样式
-      .el-sub-menu {
-        .el-sub-menu__title {
-          &:hover {
-            background-color: $hover-bg;
-          }
-        }
-        
-        .el-menu--inline {
-          background: #f8fafc;
-          border-radius: 8px;
-          margin: 4px 0;
-          
-          .el-menu-item {
-            height: 40px;
-            line-height: 40px;
-            font-size: 13px;
-            margin: 2px 0;
-            
-            &:hover {
-              background-color: #e2e8f0;
-            }
-            
-            &.is-active {
-              background: $active-bg;
-              color: white;
-            }
-          }
-        }
-      }
-    }
+.mobile-drawer__actions {
+  margin-top: 20px;
+  display: grid;
+  gap: 10px;
+}
 
-    // 底部用户信息区域
-    .slider_footer {
-      padding: 16px;
-      border-top: 1px solid $border-color;
-      
-      .user_info {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 12px;
-        padding: 12px;
-        background: $info-gradient;
-        border-radius: 12px;
-        transition: all 0.3s ease;
-        
-        .user_detail {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-          overflow: hidden;
-          
-          .username {
-            font-size: 14px;
-            font-weight: 600;
-            color: #1e293b;
-            white-space: nowrap;
-          }
-          
-          .role {
-            font-size: 12px;
-            color: #64748b;
-            white-space: nowrap;
-          }
-        }
-      }
-      
-      .logout_btn {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 10px;
-        background: #fee2e2;
-        border: none;
-        border-radius: 8px;
-        color: #dc2626;
-        font-size: 14px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        
-        &:hover:not(:disabled) {
-          background: #fecaca;
-        }
-        
-        &:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
-        }
-        
-        .el-icon {
-          font-size: 18px;
-          
-          &.is-loading {
-            animation: rotating 1s linear infinite;
-          }
-        }
-      }
-    }
+.mobile-btn {
+  width: 100%;
+}
+
+@media (max-width: 1080px) {
+  :deep(.desktop-menu.el-menu--horizontal) {
+    display: none;
   }
 
-  // 主内容区
-  .layout_main {
-    flex: 1;
-    height: 100vh;
-    overflow-y: auto;
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-    
-    // 路由过渡动画
-    :deep(.fade-enter-active),
-    :deep(.fade-leave-active) {
-      transition: all 0.3s ease;
-    }
-    
-    :deep(.fade-enter-from) {
-      opacity: 0;
-      transform: translateY(-20px);
-    }
-    
-    :deep(.fade-enter-to) {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    
-    :deep(.fade-leave-from) {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    
-    :deep(.fade-leave-to) {
-      opacity: 0;
-      transform: translateY(20px);
-    }
+  .mobile-trigger {
+    display: inline-flex;
   }
 }
 
-// 旋转动画 (用于 loading 图标)
-@keyframes rotating {
-  from {
-    transform: rotate(0deg);
+@media (max-width: 760px) {
+  .top-nav__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-  to {
-    transform: rotate(360deg);
-  }
-}
 
-// 响应式设计
-@media (max-width: 1366px) {
-  .layout_container {
-    .layout_slider {
-      width: $sidebar-collapsed-width;
-      
-      .slider_header {
-        padding: 16px 12px;
-      }
-      
-      .menu_scrollbar {
-        padding: 8px;
-      }
-    }
+  .brand__name {
+    font-size: 14px;
+  }
+
+  .user-chip {
+    display: none;
   }
 }
 </style>

@@ -1,138 +1,98 @@
 <template>
-  <div class="personalHomePage">
-    <el-card>
-      <el-tabs v-model="activeName" class="demo-tabs">
-        <el-tab-pane label="个人信息" name="first">
-          <el-card style="margin-bottom: 20px">
-            <template #header>
-              <el-row>
-                <el-col :span="22" style="font-weight: bold"
-                  >个人信息设置
-                </el-col>
-                <el-col :span="2">
-                  <el-button size="default" @click="updateUserInfo"
-                    >提交修改
-                  </el-button>
-                </el-col>
-              </el-row>
-            </template>
-            <el-row :gutter="20" style="margin-bottom: 20px">
-              <el-col>
-                用户头像：
-                <img
-                  v-if="user.userAvatar"
-                  :src="user.userAvatar"
-                  class="avatar"
-                  style="height: 64px; width: 64px; border-radius: 50%"
-                />
-              </el-col>
-            </el-row>
-            <el-row>
-              <el-col>
-                <label for="editUserAvatarInput">修改用户头像：</label>
-                <el-input
-                  id="editUserAvatarInput"
-                  v-model="newUserAvatar"
-                  style="margin: 10px 0"
-                  placeholder="请输入一个http在线图片链接，例如:https://www.xiaobaitiao.top/logo.png"
-                ></el-input>
-              </el-col>
-            </el-row>
-            <!--        id-->
-            <el-row style="margin-bottom: 20px"> 用户ID: {{ user.id }}</el-row>
-            <!--        昵称设置-->
-            <el-row style="margin-bottom: 20px">
-              <el-col>
-                <label for="editUserNameInput">昵称:</label>
-                <el-text v-if="!isEditing">{{ user.userName }}</el-text>
-                <el-input
-                  id="editUserNameInput"
-                  v-model="newUserName"
-                  style="width: 200px"
-                  @blur="saveEdit"
-                ></el-input>
-                <el-button
-                  style="margin-left: 10px"
-                  size="small"
-                  type="primary"
-                  v-if="!isEditing"
-                  icon="Edit"
-                  @click="startEditing"
-                ></el-button>
-              </el-col>
-            </el-row>
+  <div class="apple-page account-page">
+    <header>
+      <h1 class="apple-page-title">个人中心</h1>
+      <p class="apple-page-subtitle">
+        在一个页面中管理个人资料、收藏内容、订单和旅行记录。
+      </p>
+    </header>
 
-            <!--        用户简介-->
-            <el-row style="margin-bottom: 20px">
-              <label for="userProfileInput">用户简介：</label>
-              <el-input
-                id="userProfileInput"
-                type="textarea"
-                v-model="user.userProfile"
-                style="margin-top: 20px"
-              ></el-input>
-            </el-row>
-            <!--        用户角色-->
-            <el-row style="margin-top: 20px">
-              <label for="userRoleInput">用户身份：</label>
-              <el-input
-                id="userRoleInput"
-                disabled
-                v-model="user.userRole"
-                style="margin-top: 20px"
-              ></el-input>
-            </el-row>
-          </el-card>
+    <section class="profile-shell apple-card">
+      <div class="profile-main">
+        <el-avatar :src="currentAvatar || undefined" :size="84" />
+        <div class="profile-copy">
+          <h3>{{ user.userName || "用户" }}</h3>
+          <p>用户编号：{{ user.id || "-" }}</p>
+          <p>角色：{{ user.userRole || "-" }}</p>
+        </div>
+      </div>
+      <div class="profile-form">
+        <div class="avatar-uploader">
+          <el-upload
+            class="avatar-uploader__trigger"
+            :show-file-list="false"
+            :before-upload="beforeAvatarUpload"
+            :http-request="handleAvatarUpload"
+          >
+            <el-button plain :loading="uploadingAvatar">上传头像</el-button>
+          </el-upload>
+          <span class="avatar-uploader__tip">
+            支持 JPG / PNG / WEBP / SVG，且文件不超过 1MB
+          </span>
+        </div>
+        <el-input
+          id="editUserNameInput"
+          v-model="newUserName"
+          placeholder="显示名称"
+        />
+        <el-input
+          id="userProfileInput"
+          v-model="user.userProfile"
+          type="textarea"
+          :rows="3"
+          placeholder="个人简介"
+        />
+        <el-button type="primary" @click="updateUserInfo">保存资料</el-button>
+      </div>
+    </section>
+
+    <section class="apple-section">
+      <el-tabs v-model="activeName">
+        <el-tab-pane label="收藏攻略" name="posts">
+          <Post />
         </el-tab-pane>
-        <el-tab-pane label="收藏攻略" name="second">
-          <Post></Post>
+        <el-tab-pane label="收藏景点" name="spots">
+          <SpotList :spot-list="spotList" />
         </el-tab-pane>
-        <el-tab-pane label="收藏景点" name="third">
-          <SpotList :spotList="spotList" />
+        <el-tab-pane label="我的订单" name="orders">
+          <SpotOrderList :spot-order-list="spotOrderList" />
         </el-tab-pane>
-        <el-tab-pane label="个人订单" name="fourth">
-          <SpotOrderList :spot-order-list="spotOrderList"></SpotOrderList>
+        <el-tab-pane label="我的评论" name="comments">
+          <MyComment />
         </el-tab-pane>
-        <el-tab-pane label="我的评论" name="fifth">
-          <MyComment></MyComment>
-        </el-tab-pane>
-        <el-tab-pane label="旅游日历" name="sixth">
+        <el-tab-pane label="旅行日历" name="calendar">
           <HeatmapChart :data="chartData" :year="selectedYear" />
         </el-tab-pane>
       </el-tabs>
-    </el-card>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
+import { ElMessage, type UploadRawFile, type UploadRequestOptions } from "element-plus";
+import useUserStore from "@/store/modules/user";
 import { GET_ID } from "@/utils/token";
+import { getUserVoByIdUsingGet, updateMyUserUsingPost } from "@/api/userController";
+import { listUserSpotFavoritesVoByPageUsingPost } from "@/api/userSpotFavoritesController";
+import { getTravelDataUsingGet, listSpotOrderVoByPageUsingPost } from "@/api/spotOrderController";
+import { uploadFileUsingPost } from "@/api/fileController";
 import Post from "@/components/Post/index.vue";
 import MyComment from "@/components/MyComment/index.vue";
 import SpotOrderList from "@/components/SpotOrderList/index.vue";
-import {
-  getUserVoByIdUsingGet,
-  updateMyUserUsingPost
-} from "@/api/userController";
-import { ElMessage } from "element-plus";
-import useUserStore from "@/store/modules/user";
 import SpotList from "@/components/SpotList/index.vue";
-import { listUserSpotFavoritesVoByPageUsingPost } from "@/api/userSpotFavoritesController";
-import {
-  getTravelDataUsingGet,
-  listSpotOrderVoByPageUsingPost
-} from "@/api/spotOrderController";
 import HeatmapChart from "@/components/CalendarChart/index.vue";
-// 定义响应式数据
-const activeName = ref("first");
+
+const activeName = ref("posts");
 const userStore = useUserStore();
-const newUserAvatar = ref();
+const uploadingAvatar = ref(false);
+const newUserAvatar = ref("");
 const newUserName = ref("");
-const isEditing = ref(false);
-const spotOrderList = ref();
-// 定义数据
+const spotOrderList = ref<any[]>([]);
 const chartData = ref<{ date: string; value: number }[]>([]);
-const selectedYear = ref("2025"); // 假设默认年份为 2025
+const selectedYear = ref("2025");
+const spotList = ref<any[]>([]);
+
 const user = ref({
   id: 0,
   userAvatar: "",
@@ -140,31 +100,33 @@ const user = ref({
   userProfile: "",
   userRole: ""
 });
-// 景点列表数据
-const spotList = ref([]);
-onMounted(() => {
-  getUserInformationById();
-  loadSpotList();
-  loadSpotOrderList();
-  fetchTravelData(GET_ID(), 1);
-});
-// 调用后端接口获取数据
-const fetchTravelData = async (userId: number, payStatus: number) => {
+
+const currentAvatar = computed(() => newUserAvatar.value || user.value.userAvatar || "");
+
+const getUserInformationById = async () => {
+  const id = GET_ID();
+  const result: any = await getUserVoByIdUsingGet({ id });
+  if (result.code !== 200) {
+    return;
+  }
+  user.value = result.data;
+  newUserAvatar.value = user.value.userAvatar || "";
+  newUserName.value = user.value.userName || "";
+};
+
+const fetchTravelData = async (userId: number | string, payStatus: number) => {
   try {
-    const res = await getTravelDataUsingGet({
-      userId,
-      payStatus
-    });
-    if (res.code === 200) {
-      chartData.value = res.data;
-    } else {
-      ElMessage.error("获取数据失败:", res.message);
+    const res = await getTravelDataUsingGet({ userId, payStatus });
+    if (res.code !== 200) {
+      ElMessage.error(res.message || "获取旅行数据失败");
+      return;
     }
-  } catch (error: any) {
-    ElMessage.error("请求失败:", error);
+    chartData.value = res.data || [];
+  } catch {
+    ElMessage.error("获取旅行数据失败");
   }
 };
-// 加载景点列表
+
 const loadSpotOrderList = async () => {
   try {
     const res = await listSpotOrderVoByPageUsingPost({
@@ -172,16 +134,16 @@ const loadSpotOrderList = async () => {
       pageSize: 10,
       userId: GET_ID()
     });
-    if (res.code === 200) {
-      spotOrderList.value = res.data.records;
-    } else {
-      ElMessage.error("获取景点列表失败");
+    if (res.code !== 200) {
+      ElMessage.error("获取订单列表失败");
+      return;
     }
-  } catch (error) {
-    ElMessage.error("获取景点列表失败", error);
+    spotOrderList.value = res.data.records || [];
+  } catch {
+    ElMessage.error("获取订单列表失败");
   }
 };
-// 加载景点列表
+
 const loadSpotList = async () => {
   try {
     const res = await listUserSpotFavoritesVoByPageUsingPost({
@@ -190,82 +152,148 @@ const loadSpotList = async () => {
       userId: GET_ID(),
       status: 1
     });
-    if (res.code === 200) {
-      spotList.value = res.data.records.map((item) => {
-        return {
-          ...item, // 保留其他字段
-          id: item.spotId // 将 spotId 重命名为 id
-        };
-      });
-    } else {
-      ElMessage.error("获取景点列表失败");
+    if (res.code !== 200) {
+      ElMessage.error("获取收藏景点失败");
+      return;
     }
-  } catch (error) {
-    ElMessage.error("获取景点列表失败", error);
+    spotList.value = (res.data.records || []).map((item: any) => ({
+      ...item,
+      id: item.spotId
+    }));
+  } catch {
+    ElMessage.error("获取收藏景点失败");
   }
 };
+
 const updateUserInfo = async () => {
   const res = await updateMyUserUsingPost({
     userAvatar: newUserAvatar.value || user.value.userAvatar,
-    userName: user.value.userName,
+    userName: newUserName.value || user.value.userName,
     userProfile: user.value.userProfile
   });
   if (res.code !== 200) {
-    return ElMessage.error({
-      duration: 1000,
-      message: "更新用户信息失败"
-    });
+    ElMessage.error("更新用户信息失败");
+    return;
   }
-  // 调用 userStore 的 updateAvatar 方法
   await userStore.updateAvatar(newUserAvatar.value || user.value.userAvatar);
-  ElMessage.success({
-    duration: 1000,
-    message: "更新用户信息成功"
-  });
+  ElMessage.success("用户信息更新成功");
   await getUserInformationById();
 };
-const getUserInformationById = async () => {
-  const id = GET_ID();
-  let result: any = await getUserVoByIdUsingGet({
-    id: id
-  });
-  if (result.code == 200) {
-    user.value = result.data;
+
+const beforeAvatarUpload = (file: UploadRawFile) => {
+  const fileName = file.name || "";
+  const fileSuffix = fileName.includes(".")
+    ? fileName.split(".").pop()?.toLowerCase() || ""
+    : "";
+  const isImageMime = file.type ? file.type.startsWith("image/") : false;
+  const isAllowedSuffix = ["jpeg", "jpg", "png", "webp", "svg"].includes(fileSuffix);
+
+  if (!isImageMime && !isAllowedSuffix) {
+    ElMessage.error("仅支持 JPG / PNG / WEBP / SVG 格式");
+    return false;
+  }
+
+  const isLtOneMB = file.size / 1024 / 1024 < 1;
+  if (!isLtOneMB) {
+    ElMessage.error("头像大小不能超过 1MB");
+    return false;
+  }
+  return true;
+};
+
+const handleAvatarUpload = async (options: UploadRequestOptions) => {
+  uploadingAvatar.value = true;
+  try {
+    const uploadRes = await uploadFileUsingPost({}, { biz: "user_avatar" }, options.file as File);
+    if (uploadRes.code !== 200 || !uploadRes.data) {
+      const message = uploadRes.message || "头像上传失败";
+      ElMessage.error(message);
+      options.onError?.(new Error(message));
+      return;
+    }
+
+    const avatarUrl = uploadRes.data;
+    const saveRes = await updateMyUserUsingPost({ userAvatar: avatarUrl });
+    if (saveRes.code !== 200) {
+      const message = saveRes.message || "头像保存失败";
+      ElMessage.error(message);
+      options.onError?.(new Error(message));
+      return;
+    }
+
+    newUserAvatar.value = avatarUrl;
+    user.value.userAvatar = avatarUrl;
+    await userStore.updateAvatar(avatarUrl);
+    options.onSuccess?.(uploadRes);
+    ElMessage.success("头像上传并保存成功");
+  } catch (error: any) {
+    const errorMessage = error?.response?.data?.message || error?.message || "头像上传失败";
+    options.onError?.(error);
+    ElMessage.error(errorMessage);
+  } finally {
+    uploadingAvatar.value = false;
   }
 };
-const startEditing = () => {
-  isEditing.value = true;
-  newUserName.value = user.value.userName;
-};
-const saveEdit = () => {
-  isEditing.value = false;
-  user.value.userName = newUserName.value;
-};
+
+onMounted(() => {
+  getUserInformationById();
+  loadSpotList();
+  loadSpotOrderList();
+  fetchTravelData(GET_ID() as string, 1);
+});
 </script>
 
-<style lang="scss">
-.el-card__header {
-  background-color: #fafafa;
+<style scoped lang="scss">
+.account-page {
+  padding-top: 28px;
 }
 
-.avatar-uploader .el-upload {
-  border: 1px dashed var(--el-border-color);
-  border-radius: 50%;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: var(--el-transition-duration-fast);
+.profile-shell {
+  margin-top: 22px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
 }
 
-.avatar-uploader .el-upload:hover {
-  border-color: var(--el-color-primary);
+.profile-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
-.el-icon.avatar-uploader-icon {
-  font-size: 28px;
-  color: #8c939d;
-  width: 96px;
-  height: 96px;
-  text-align: center;
+.profile-copy h3 {
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.profile-copy p {
+  margin-top: 6px;
+  color: var(--apple-text-secondary);
+}
+
+.profile-form {
+  display: grid;
+  gap: 10px;
+}
+
+.avatar-uploader {
+  display: grid;
+  gap: 6px;
+}
+
+.avatar-uploader__tip {
+  color: var(--apple-text-secondary);
+  font-size: 12px;
+}
+
+:deep(.el-tabs__item) {
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .profile-shell {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

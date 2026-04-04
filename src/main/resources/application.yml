@@ -4,6 +4,8 @@
 spring:
   application:
     name: springboot-init
+  config:
+    import: optional:file:.env[.properties]
   # 默认 dev 环境
   profiles:
     active: dev

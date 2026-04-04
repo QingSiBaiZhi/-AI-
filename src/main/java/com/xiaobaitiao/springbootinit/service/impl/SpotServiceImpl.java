@@ -78,11 +78,21 @@ public class SpotServiceImpl extends ServiceImpl<SpotMapper, Spot> implements Sp
         String spotName = spotQueryRequest.getSpotName();
         String spotLocation = spotQueryRequest.getSpotLocation();
         List<String> spotTagList = spotQueryRequest.getSpotTagList();
+        Boolean hasAvatar = spotQueryRequest.getHasAvatar();
         String sortField = spotQueryRequest.getSortField();
         String sortOrder = spotQueryRequest.getSortOrder();
         // 模糊查询
         queryWrapper.like(StringUtils.isNotBlank(spotName), "spotName", spotName);
         queryWrapper.like(StringUtils.isNotBlank(spotLocation), "spotLocation", spotLocation);
+        // 封面图筛选
+        if (Boolean.TRUE.equals(hasAvatar)) {
+            queryWrapper.isNotNull("spotAvatar")
+                    .apply("TRIM(COALESCE(spotAvatar, '')) <> ''");
+        } else if (Boolean.FALSE.equals(hasAvatar)) {
+            queryWrapper.and(wrapper -> wrapper.isNull("spotAvatar")
+                    .or()
+                    .apply("TRIM(COALESCE(spotAvatar, '')) = ''"));
+        }
         // JSON 数组查询
         if (CollUtil.isNotEmpty(spotTagList)) {
             for (String tag : spotTagList) {
@@ -93,8 +103,9 @@ public class SpotServiceImpl extends ServiceImpl<SpotMapper, Spot> implements Sp
         queryWrapper.eq(ObjectUtils.isNotEmpty(id), "id", id);
         queryWrapper.eq(ObjectUtils.isNotEmpty(adminId), "adminId", adminId);
         // 排序规则
+        boolean isAsc = CommonConstant.SORT_ORDER_ASC.equals(sortOrder);
         queryWrapper.orderBy(SqlUtils.validSortField(sortField),
-                sortOrder.equals(CommonConstant.SORT_ORDER_ASC),
+                isAsc,
                 sortField);
         return queryWrapper;
     }

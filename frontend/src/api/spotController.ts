@@ -32,6 +32,21 @@ export async function deleteSpotUsingPost(
   });
 }
 
+/** deleteSpotBatch POST /api/spot/delete/batch */
+export async function deleteSpotBatchUsingPost(
+  body: { idList?: Array<number | string> },
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseObject_>("/api/spot/delete/batch", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    data: body,
+    ...(options || {})
+  });
+}
+
 /** editSpot POST /api/spot/edit */
 export async function editSpotUsingPost(
   body: API.SpotEditRequest,

@@ -4,29 +4,29 @@
     <el-card style="margin-bottom: 10px">
       <el-row :gutter="10">
         <el-col :span="6">
-          <el-form-item label="订单ID" label-width="80px">
+          <el-form-item label="订单编号" label-width="80px">
             <el-input
               id="spotOrderQueryId"
               v-model="queryParams.id"
-              placeholder="请输入订单ID"
+              placeholder="请输入订单编号"
             />
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="门票ID" label-width="80px">
+          <el-form-item label="门票编号" label-width="80px">
             <el-input
               id="spotOrderQuerySpotFeeId"
               v-model="queryParams.spotFeeId"
-              placeholder="请输入门票ID"
+              placeholder="请输入门票编号"
             />
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="用户ID" label-width="80px">
+          <el-form-item label="用户编号" label-width="80px">
             <el-input
               id="spotOrderQueryUserId"
               v-model="queryParams.userId"
-              placeholder="请输入用户ID"
+              placeholder="请输入用户编号"
             />
           </el-form-item>
         </el-col>
@@ -65,9 +65,9 @@
     <!-- 订单列表表格 -->
     <el-card>
       <el-table :data="spotOrderList" style="width: 100%" :loading="loading">
-        <el-table-column prop="id" label="订单ID" />
-        <el-table-column prop="spotFeeId" label="门票ID" />
-        <el-table-column prop="userId" label="用户ID" />
+        <el-table-column prop="id" label="订单编号" />
+        <el-table-column prop="spotFeeId" label="门票编号" />
+        <el-table-column prop="userId" label="用户编号" />
         <el-table-column prop="userName" label="用户名" />
         <el-table-column prop="userPhone" label="用户电话" />
         <el-table-column prop="paymentAmount" label="支付金额" />
@@ -155,10 +155,10 @@
       @close="addDialogClosed"
     >
       <el-form :model="addForm" ref="addFormRef" label-width="100px">
-        <el-form-item label="门票ID" prop="spotFeeId">
+        <el-form-item label="门票编号" prop="spotFeeId">
           <el-input id="spotOrderAddSpotFeeId" v-model="addForm.spotFeeId" />
         </el-form-item>
-        <el-form-item label="用户ID" prop="userId">
+        <el-form-item label="用户编号" prop="userId">
           <el-input id="spotOrderAddUserId" v-model="addForm.userId" />
         </el-form-item>
         <el-form-item label="用户名" prop="userName">

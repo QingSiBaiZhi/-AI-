@@ -8,7 +8,7 @@ DROP DATABASE IF EXISTS tourism;
 CREATE DATABASE tourism 
 CHARACTER SET utf8mb4 
 COLLATE utf8mb4_unicode_ci;
-
+-- performance_schema
 -- 3. 使用新数据库
 USE tourism;
 

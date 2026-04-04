@@ -10,8 +10,10 @@ import com.xiaobaitiao.springbootinit.model.entity.Spot;
 import org.springframework.beans.BeanUtils;
 
 import java.io.Serializable;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 景点表视图
@@ -210,15 +212,24 @@ public class SpotVO implements Serializable {
         BeanUtils.copyProperties(spot, spotVO);
         String spotTags = spot.getSpotTags();
         if (spotTags != null && !spotTags.isEmpty()) {
-            // 如果是 JSON 数组格式
-            if (spotTags.startsWith("[")) {
-                spotVO.setSpotTagList(JSONUtil.toList(spotTags, String.class));
-            } else {
-                // 如果是分号分隔的字符串格式
-                String[] tags = spotTags.split(";");
-                spotVO.setSpotTagList(java.util.Arrays.asList(tags));
+            // 兼容历史脏数据：JSON 解析失败时回退到分隔符解析，避免整页查询 500
+            try {
+                if (spotTags.trim().startsWith("[")) {
+                    spotVO.setSpotTagList(JSONUtil.toList(spotTags, String.class));
+                } else {
+                    spotVO.setSpotTagList(splitTagList(spotTags));
+                }
+            } catch (Exception ignored) {
+                spotVO.setSpotTagList(splitTagList(spotTags));
             }
         }
         return spotVO;
+    }
+
+    private static List<String> splitTagList(String spotTags) {
+        return Arrays.stream(spotTags.split("[;,，；]"))
+                .map(String::trim)
+                .filter(tag -> !tag.isEmpty())
+                .collect(Collectors.toList());
     }
 }
