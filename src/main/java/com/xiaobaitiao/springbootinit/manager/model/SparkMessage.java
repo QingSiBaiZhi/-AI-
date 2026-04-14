@@ -5,59 +5,76 @@ import com.xiaobaitiao.springbootinit.manager.constant.SparkMessageRole;
 import com.xiaobaitiao.springbootinit.manager.model.response.SparkResponseFunctionCall;
 
 /**
+
  * 消息
  *
- * @author briqt
+ 
  */
 public class SparkMessage {
 
     /**
+
      * 角色
-     */
+     
+ */
     private String role;
 
     /**
+
      * 内容类型
-     */
+     
+ */
     private String content_type;
 
     /**
+
      * 函数调用
-     */
+     
+ */
     private SparkResponseFunctionCall function_call;
 
     /**
+
      * 内容
-     */
+     
+ */
     private String content;
 
     /**
+
      * 响应时独有，请求入参请忽略
-     */
+     
+ */
     private String index;
 
     /**
+
      * 创建用户消息
      *
      * @param content 内容
-     */
+     
+ */
     public static SparkMessage userContent(String content) {
         return new SparkMessage(SparkMessageRole.USER, content);
     }
 
     /**
+
      * 创建机器人消息
      *
      * @param content 内容
-     */
+     
+ */
     public static SparkMessage assistantContent(String content) {
         return new SparkMessage(SparkMessageRole.ASSISTANT, content);
     }
 
     /**
+
      * 创建system指令
      * @param content 内容
-     */
+     
+ */
     public static SparkMessage systemContent(String content) {
         return new SparkMessage(SparkMessageRole.SYSTEM, content);
     }

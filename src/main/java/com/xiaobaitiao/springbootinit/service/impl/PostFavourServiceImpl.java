@@ -19,10 +19,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+
  * 帖子收藏服务实现
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Service
 public class PostFavourServiceImpl extends ServiceImpl<PostFavourMapper, PostFavour>
@@ -32,12 +32,14 @@ public class PostFavourServiceImpl extends ServiceImpl<PostFavourMapper, PostFav
     private PostService postService;
 
     /**
+
      * 帖子收藏
      *
      * @param postId
      * @param loginUser
      * @return
-     */
+     
+ */
     @Override
     public int doPostFavour(long postId, User loginUser) {
         // 判断是否存在
@@ -64,12 +66,14 @@ public class PostFavourServiceImpl extends ServiceImpl<PostFavourMapper, PostFav
     }
 
     /**
+
      * 封装了事务的方法
      *
      * @param userId
      * @param postId
      * @return
-     */
+     
+ */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int doPostFavourInner(long userId, long postId) {

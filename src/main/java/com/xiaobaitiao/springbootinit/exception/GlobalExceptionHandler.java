@@ -9,10 +9,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
+
  * 全局异常处理器
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {

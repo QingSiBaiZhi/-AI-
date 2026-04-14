@@ -15,12 +15,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+
  *
  * JWT工具类
  *
- * @author xiaobaitiao
  *
  *
+ 
  */
 @Component
 public class JwtKit {
@@ -28,11 +29,13 @@ public class JwtKit {
     private JwtProperties jwtProperties;
 
     /**
+
      * 生成Token
      *
      * @param  user 自定义要存储的用户对象信息
      * @return string(Token)
-     */
+     
+ */
     public  <T> String generateToken(T user) {
         Map<String, Object> claims = new HashMap<String, Object>(10);
         claims.put("username", user.toString());
@@ -63,11 +66,13 @@ public class JwtKit {
     }
 
     /**
+
      * 校验Token是否合法
      *
      * @param token 要校验的Token
      * @return Claims (过期时间，用户信息，创建时间)
-     */
+     
+ */
     public  Claims parseJwtToken(String token) {
         Claims claims = null;
         // 根据哪个密钥解密

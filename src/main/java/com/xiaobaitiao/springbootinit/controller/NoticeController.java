@@ -25,10 +25,10 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 /**
+
  * 公告接口
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @RestController
 @RequestMapping("/notice")
@@ -41,15 +41,15 @@ public class NoticeController {
     @Resource
     private UserService userService;
 
-    // region 增删改查
-
     /**
+
      * 创建公告
      *
      * @param noticeAddRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/add")
     public BaseResponse<Long> addNotice(@RequestBody NoticeAddRequest noticeAddRequest, HttpServletRequest request) {
         ThrowUtils.throwIf(noticeAddRequest == null, ErrorCode.PARAMS_ERROR);
@@ -67,12 +67,14 @@ public class NoticeController {
     }
 
     /**
+
      * 删除公告
      *
      * @param deleteRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/delete")
     public BaseResponse<Boolean> deleteNotice(@RequestBody DeleteRequest deleteRequest, HttpServletRequest request) {
         if (deleteRequest == null || deleteRequest.getId() <= 0) {
@@ -93,11 +95,13 @@ public class NoticeController {
     }
 
     /**
+
      * 更新公告（仅管理员可用）
      *
      * @param noticeUpdateRequest
      * @return
-     */
+     
+ */
     @PostMapping("/update")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Boolean> updateNotice(@RequestBody NoticeUpdateRequest noticeUpdateRequest) {
@@ -120,11 +124,13 @@ public class NoticeController {
     }
 
     /**
+
      * 根据 id 获取公告（封装类）
      *
      * @param id
      * @return
-     */
+     
+ */
     @GetMapping("/get/vo")
     public BaseResponse<NoticeVO> getNoticeVOById(long id, HttpServletRequest request) {
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
@@ -136,11 +142,13 @@ public class NoticeController {
     }
 
     /**
+
      * 分页获取公告列表（仅管理员可用）
      *
      * @param noticeQueryRequest
      * @return
-     */
+     
+ */
     @PostMapping("/list/page")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Page<Notice>> listNoticeByPage(@RequestBody NoticeQueryRequest noticeQueryRequest) {
@@ -153,12 +161,14 @@ public class NoticeController {
     }
 
     /**
+
      * 分页获取公告列表（封装类）
      *
      * @param noticeQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/list/page/vo")
     public BaseResponse<Page<NoticeVO>> listNoticeVOByPage(@RequestBody NoticeQueryRequest noticeQueryRequest,
                                                            HttpServletRequest request) {
@@ -174,12 +184,14 @@ public class NoticeController {
     }
 
     /**
+
      * 分页获取当前登录用户创建的公告列表
      *
      * @param noticeQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/my/list/page/vo")
     public BaseResponse<Page<NoticeVO>> listMyNoticeVOByPage(@RequestBody NoticeQueryRequest noticeQueryRequest,
                                                              HttpServletRequest request) {
@@ -197,8 +209,4 @@ public class NoticeController {
         // 获取封装类
         return ResultUtils.success(noticeService.getNoticeVOPage(noticePage, request));
     }
-
-
-
-    // endregion
 }

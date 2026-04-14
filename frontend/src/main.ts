@@ -27,8 +27,6 @@ app.use(router);
 app.use(ElementPlus, {
   locale: zhCn
 });
-
-// 注册全局组件
 app.use(globalComponent);
 
 app.mount("#app");

@@ -13,9 +13,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
+
  * SparkSyncChatListener
  *
- * @author briqt
+ 
  */
 public class SparkSyncChatListener extends SparkBaseListener {
     private static final Logger logger = LoggerFactory.getLogger(SparkSyncChatListener.class);
@@ -46,13 +47,15 @@ public class SparkSyncChatListener extends SparkBaseListener {
     }
 
     /**
+
      * 收到functionCall调用此方法
      *
      * @param functionCall  functionCall
      * @param sparkRequest  本次会话的请求参数
      * @param sparkResponse 本次回调的响应数据
      * @param webSocket     本次会话的webSocket连接
-     */
+     
+ */
     @Override
     public void onFunctionCall(SparkResponseFunctionCall functionCall, SparkResponseUsage usage, Integer status, SparkRequest sparkRequest, SparkResponse sparkResponse, WebSocket webSocket) {
         if (2 == status) {

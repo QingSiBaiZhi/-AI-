@@ -1,7 +1,7 @@
 <template>
   <div class="spot-detail">
     <el-card style="margin-bottom: 10px">
-      <!-- 标题和头像在同一行 -->
+      
       <div class="header">
         <h1 style="margin: 0; font-weight: 700; font-size: 24px">
           {{ spot.spotName }}
@@ -13,7 +13,7 @@
         />
       </div>
 
-      <!-- 标签 -->
+      
       <div class="tags" style="margin-top: 16px">
         <el-tag
           v-for="(tag, index) in spot.spotTagList"
@@ -25,15 +25,15 @@
         </el-tag>
       </div>
 
-      <!-- 坐标 -->
+      
       <p style="font-size: 16px; color: #666; margin: 16px 0 0 0">
         {{ spot.spotLocation }}
       </p>
 
-      <!-- 分割线 -->
+      
       <el-divider />
 
-      <!-- 三个图标 -->
+      
       <div class="icon-container">
         <div class="icon-item">
           <el-icon :size="20">
@@ -57,17 +57,17 @@
       </div>
     </el-card>
 
-    <!-- 新增的详情卡片 -->
+    
     <el-card style="margin-bottom: 10px">
       <el-tabs v-model="detailActiveName" class="demo-tabs">
-        <!-- 景点详情 -->
+        
         <el-tab-pane label="景点详情" name="first">
-          <div style="font-size: 16px; line-height: 1.8; color: #666">
+          <div class="multiline-text" style="font-size: 16px; line-height: 1.8; color: #666">
             {{ spot.spotDescription }}
           </div>
         </el-tab-pane>
 
-        <!-- 景点评分 -->
+        
         <el-tab-pane label="景点评分" name="second">
           <div style="padding: 20px">
             <SpotScore></SpotScore>
@@ -75,19 +75,13 @@
           </div>
         </el-tab-pane>
 
-        <!-- 门票列表 -->
-        <el-tab-pane label="门票列表" name="third">
-          <div style="padding: 20px">
-            <SpotFeeList :spotId="spotId"></SpotFeeList>
-          </div>
-        </el-tab-pane>
       </el-tabs>
     </el-card>
 
-    <!-- 分享对话框 -->
+    
     <el-dialog v-model="shareDialogVisible" width="400px">
       <div class="share-dialog-content">
-        <!-- 标题 -->
+        
         <h3
           style="
             font-weight: 700;
@@ -99,7 +93,7 @@
           分享此景点
         </h3>
         <el-divider />
-        <!-- 分享链接 -->
+        
         <div class="share-section">
           <p style="margin: 0 0 10px 0; font-weight: 700; font-size: 20px">
             分享链接：
@@ -112,7 +106,7 @@
           </el-card>
         </div>
         <el-divider />
-        <!-- 二维码分享 -->
+        
         <div class="share-section">
           <p style="margin: 0 0 10px 0; font-weight: 700; font-size: 20px">
             二维码分享：
@@ -150,14 +144,9 @@ import {
 } from "@/api/userSpotFavoritesController";
 import SpotScore from "@/components/SpotScore/index.vue";
 import SpotScoreList from "@/components/SpotScoreList/index.vue";
-import SpotFeeList from "@/components/SpotFeeList/index.vue";
-// 使用 `useRoute` 获取当前路由对象
 const route = useRoute();
-// 获取路由参数中的 id
 const spotId = route.params.id as string;
-// 新增的响应式变量
 const detailActiveName = ref("first");
-// 景点详情数据
 const spot = ref({
   spotName: "",
   spotTagList: [],
@@ -167,24 +156,13 @@ const spot = ref({
   viewNum: 0,
   favourNum: 0
 });
-
-// 浏览量
 const viewCount = ref(0);
-// 收藏量
 const favourCount = ref(0);
-// 原来的收藏情况 1收藏 0未收藏
 const initStatus = ref(0);
-// 记录原来是否有关联记录
 const alreadyRecord = ref(0);
-// 保存原来的关联 id
 const id = ref();
-
-// 分享对话框的显示状态
 const shareDialogVisible = ref(false);
-// 当前页面地址
 const currentPageUrl = ref(window.location.href);
-
-// 获取景点详情
 const fetchSpotDetail = async () => {
   try {
     const res = await getSpotVoByIdUsingGet({ id: spotId });
@@ -199,8 +177,6 @@ const fetchSpotDetail = async () => {
     ElMessage.error("获取景点详情失败");
   }
 };
-
-// 更新浏览量
 const updateViewCount = async () => {
   try {
     const res = await editSpotUsingPost({
@@ -216,8 +192,6 @@ const updateViewCount = async () => {
     ElMessage.error("更新浏览量失败");
   }
 };
-
-// 获取初始收藏状态
 const fetchInitFavour = async () => {
   const res = await listMyUserSpotFavoritesVoByPageUsingPost({
     current: 1,
@@ -239,12 +213,9 @@ const fetchInitFavour = async () => {
     initStatus.value = 0;
   }
 };
-
-// 处理收藏的接口方法
 const handleCollect = async () => {
   if (alreadyRecord.value === 0) {
-    // 调用新增关联
-    const res2 = await addUserSpotFavoritesUsingPost({
+const res2 = await addUserSpotFavoritesUsingPost({
       spotId: spotId
     });
     if (res2.code !== 200) {
@@ -258,8 +229,7 @@ const handleCollect = async () => {
       message: "添加收藏成功"
     });
   } else {
-    // 有关联关系，直接取反
-    const res3 = await editUserSpotFavoritesUsingPost({
+const res3 = await editUserSpotFavoritesUsingPost({
       id: id.value,
       status: initStatus.value === 1 ? 0 : 1
     });
@@ -274,8 +244,7 @@ const handleCollect = async () => {
       message: `${initStatus.value === 1 ? "取消" : "添加"}收藏成功`
     });
   }
-  // 更新该景点的收藏量信息
-  const res4 = await editSpotUsingPost({
+const res4 = await editSpotUsingPost({
     id: spotId,
     favourNum:
       initStatus.value === 0 ? favourCount.value + 1 : favourCount.value - 1
@@ -286,17 +255,12 @@ const handleCollect = async () => {
       message: "更新该景点收藏信息失败"
     });
   }
-  // 重新获取该景点收藏量信息
-  await fetchSpotDetail();
+await fetchSpotDetail();
   await fetchInitFavour();
 };
-
-// 处理分享的点击事件
 const handleShare = () => {
   shareDialogVisible.value = true;
 };
-
-// 复制链接
 const { toClipboard } = useClipboard();
 const copyLink = async () => {
   try {
@@ -309,8 +273,6 @@ const copyLink = async () => {
     ElMessage.error("复制失败", e);
   }
 };
-
-// 页面加载时触发
 onMounted(async () => {
   await fetchSpotDetail();
   await updateViewCount();

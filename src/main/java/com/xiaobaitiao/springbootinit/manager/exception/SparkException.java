@@ -4,9 +4,10 @@ package com.xiaobaitiao.springbootinit.manager.exception;
 import com.xiaobaitiao.springbootinit.manager.constant.SparkErrorCode;
 
 /**
+
  * SparkException
  *
- * @author briqt
+ 
  */
 public class SparkException extends RuntimeException {
 

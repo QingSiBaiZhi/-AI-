@@ -20,7 +20,9 @@ import javax.annotation.Resource;
 import java.util.List;
 
 /**
+
  * 景点数据同步控制器
+ 
  */
 @RestController
 @RequestMapping("/spot-sync")

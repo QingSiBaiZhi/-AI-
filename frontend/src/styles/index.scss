@@ -110,3 +110,28 @@ img {
   --el-pagination-button-bg-color: #fff;
   --el-pagination-hover-color: var(--apple-accent);
 }
+
+/* Unified multiline text rendering for display-only fields */
+.multiline-text {
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+/* Table cell text: keep multiline and clamp to preserve row height */
+.multiline-table-cell {
+  white-space: pre-line;
+  word-break: break-word;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Tooltip text for multiline table cells */
+.multiline-table-tooltip {
+  max-width: 420px;
+  white-space: pre-line;
+  word-break: break-word;
+  line-height: 1.6;
+}

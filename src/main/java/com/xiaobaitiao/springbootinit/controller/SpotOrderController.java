@@ -32,10 +32,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
+
  * 景点订单表接口
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @RestController
 @RequestMapping("/spotOrder")
@@ -47,15 +47,15 @@ public class SpotOrderController {
     @Resource
     private UserService userService;
 
-    // region 增删改查
-
     /**
+
      * 创建景点订单表
      *
      * @param spotOrderAddRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/add")
     public BaseResponse<Long> addSpotOrder(@RequestBody SpotOrderAddRequest spotOrderAddRequest, HttpServletRequest request) {
         ThrowUtils.throwIf(spotOrderAddRequest == null, ErrorCode.PARAMS_ERROR);
@@ -76,12 +76,14 @@ public class SpotOrderController {
     }
 
     /**
+
      * 删除景点订单表
      *
      * @param deleteRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/delete")
     public BaseResponse<Boolean> deleteSpotOrder(@RequestBody DeleteRequest deleteRequest, HttpServletRequest request) {
         if (deleteRequest == null || deleteRequest.getId() <= 0) {
@@ -103,11 +105,13 @@ public class SpotOrderController {
     }
 
     /**
+
      * 更新景点订单表（仅管理员可用）
      *
      * @param spotOrderUpdateRequest
      * @return
-     */
+     
+ */
     @PostMapping("/update")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Boolean> updateSpotOrder(@RequestBody SpotOrderUpdateRequest spotOrderUpdateRequest) {
@@ -130,11 +134,13 @@ public class SpotOrderController {
     }
 
     /**
+
      * 根据 id 获取景点订单表（封装类）
      *
      * @param id
      * @return
-     */
+     
+ */
     @GetMapping("/get/vo")
     public BaseResponse<SpotOrderVO> getSpotOrderVOById(long id, HttpServletRequest request) {
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
@@ -146,11 +152,13 @@ public class SpotOrderController {
     }
 
     /**
+
      * 分页获取景点订单表列表（仅管理员可用）
      *
      * @param spotOrderQueryRequest
      * @return
-     */
+     
+ */
     @PostMapping("/list/page")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Page<SpotOrder>> listSpotOrderByPage(@RequestBody SpotOrderQueryRequest spotOrderQueryRequest) {
@@ -163,12 +171,14 @@ public class SpotOrderController {
     }
 
     /**
+
      * 分页获取景点订单表列表（封装类）
      *
      * @param spotOrderQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/list/page/vo")
     public BaseResponse<Page<SpotOrderVO>> listSpotOrderVOByPage(@RequestBody SpotOrderQueryRequest spotOrderQueryRequest,
                                                                HttpServletRequest request) {
@@ -184,12 +194,14 @@ public class SpotOrderController {
     }
 
     /**
+
      * 分页获取当前登录用户创建的景点订单表列表
      *
      * @param spotOrderQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/my/list/page/vo")
     public BaseResponse<Page<SpotOrderVO>> listMySpotOrderVOByPage(@RequestBody SpotOrderQueryRequest spotOrderQueryRequest,
                                                                  HttpServletRequest request) {
@@ -209,12 +221,14 @@ public class SpotOrderController {
     }
 
     /**
+
      * 编辑景点订单表（给用户使用）
      *
      * @param spotOrderEditRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/edit")
     public BaseResponse<Boolean> editSpotOrder(@RequestBody SpotOrderEditRequest spotOrderEditRequest, HttpServletRequest request) {
         if (spotOrderEditRequest == null || spotOrderEditRequest.getId() <= 0) {
@@ -240,12 +254,14 @@ public class SpotOrderController {
         return ResultUtils.success(true);
     }
     /**
+
      * 根据 userId 和 payStatus 查询订单，返回日期和数字的列表
      *
      * @param userId    用户ID
      * @param payStatus 支付状态
      * @return 返回日期和数字的列表，用于 ECharts 热力图
-     */
+     
+ */
     @GetMapping("/getTravelData")
     public BaseResponse<List<Map<String, Object>>> getTravelData(
             @RequestParam Long userId,
@@ -279,5 +295,4 @@ public class SpotOrderController {
 
         return ResultUtils.success(result);
     }
-    // endregion
 }

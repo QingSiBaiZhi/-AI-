@@ -79,26 +79,6 @@ const adminRoutes: RouteRecordRaw = {
         hidden: false,
         icon: "VideoCameraFilled"
       }
-    },
-    {
-      path: "spot-fee-management",
-      component: () => import("@/views/admin/spotFeeManagement/index.vue"),
-      name: "spotFeeManagement",
-      meta: {
-        title: "门票管理",
-        hidden: false,
-        icon: "Money"
-      }
-    },
-    {
-      path: "spot-order-management",
-      component: () => import("@/views/admin/spotOrderManagement/index.vue"),
-      name: "spotOrderManagement",
-      meta: {
-        title: "订单管理",
-        hidden: false,
-        icon: "Notebook"
-      }
     }
   ]
 };

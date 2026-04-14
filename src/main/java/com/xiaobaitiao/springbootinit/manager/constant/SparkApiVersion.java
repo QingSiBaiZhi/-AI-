@@ -1,29 +1,38 @@
 package com.xiaobaitiao.springbootinit.manager.constant;
 
 /**
+
  * SparkApiVersion
  *
- * @author briqt
  * @date 2023/8/31
+ 
  */
 public enum SparkApiVersion {
 
     /**
+
      * 1.5版本
-     */
+     
+ */
     V1_5("v1.1", "https://spark-api.xf-yun.com/v1.1/chat", "general"),
 
     /**
+
      * 2.0版本
-     */
+     
+ */
     V2_0("v2.1", "https://spark-api.xf-yun.com/v2.1/chat", "generalv2"),
     /**
+
      * 3.5 版本
-     */
+     
+ */
     V3_5("v3.5", "https://spark-api.xf-yun.com/v3.5/chat", "generalv3.5"),
     /**
+
      * 4.0版本
-     */
+     
+ */
     V3_0("v4.0", "https://spark-api.xf-yun.com/v4.0/chat", "4.0Ultra"),
     ;
 

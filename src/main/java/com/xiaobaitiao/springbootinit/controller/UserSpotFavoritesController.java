@@ -26,10 +26,10 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 /**
+
  * 用户景点收藏关联表接口
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @RestController
 @RequestMapping("/userSpotFavorites")
@@ -42,15 +42,15 @@ public class UserSpotFavoritesController {
     @Resource
     private UserService userService;
 
-    // region 增删改查
-
     /**
+
      * 创建用户景点收藏关联表
      *
      * @param userSpotFavoritesAddRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/add")
     public BaseResponse<Long> addUserSpotFavorites(@RequestBody UserSpotFavoritesAddRequest userSpotFavoritesAddRequest, HttpServletRequest request) {
         ThrowUtils.throwIf(userSpotFavoritesAddRequest == null, ErrorCode.PARAMS_ERROR);
@@ -71,12 +71,14 @@ public class UserSpotFavoritesController {
     }
 
     /**
+
      * 删除用户景点收藏关联表
      *
      * @param deleteRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/delete")
     public BaseResponse<Boolean> deleteUserSpotFavorites(@RequestBody DeleteRequest deleteRequest, HttpServletRequest request) {
         if (deleteRequest == null || deleteRequest.getId() <= 0) {
@@ -98,11 +100,13 @@ public class UserSpotFavoritesController {
     }
 
     /**
+
      * 更新用户景点收藏关联表（仅管理员可用）
      *
      * @param userSpotFavoritesUpdateRequest
      * @return
-     */
+     
+ */
     @PostMapping("/update")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Boolean> updateUserSpotFavorites(@RequestBody UserSpotFavoritesUpdateRequest userSpotFavoritesUpdateRequest) {
@@ -125,11 +129,13 @@ public class UserSpotFavoritesController {
     }
 
     /**
+
      * 根据 id 获取用户景点收藏关联表（封装类）
      *
      * @param id
      * @return
-     */
+     
+ */
     @GetMapping("/get/vo")
     public BaseResponse<UserSpotFavoritesVO> getUserSpotFavoritesVOById(long id, HttpServletRequest request) {
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
@@ -141,11 +147,13 @@ public class UserSpotFavoritesController {
     }
 
     /**
+
      * 分页获取用户景点收藏关联表列表（仅管理员可用）
      *
      * @param userSpotFavoritesQueryRequest
      * @return
-     */
+     
+ */
     @PostMapping("/list/page")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Page<UserSpotFavorites>> listUserSpotFavoritesByPage(@RequestBody UserSpotFavoritesQueryRequest userSpotFavoritesQueryRequest) {
@@ -158,12 +166,14 @@ public class UserSpotFavoritesController {
     }
 
     /**
+
      * 分页获取用户景点收藏关联表列表（封装类）
      *
      * @param userSpotFavoritesQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/list/page/vo")
     public BaseResponse<Page<UserSpotFavoritesVO>> listUserSpotFavoritesVOByPage(@RequestBody UserSpotFavoritesQueryRequest userSpotFavoritesQueryRequest,
                                                                HttpServletRequest request) {
@@ -179,12 +189,14 @@ public class UserSpotFavoritesController {
     }
 
     /**
+
      * 分页获取当前登录用户创建的用户景点收藏关联表列表
      *
      * @param userSpotFavoritesQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/my/list/page/vo")
     public BaseResponse<Page<UserSpotFavoritesVO>> listMyUserSpotFavoritesVOByPage(@RequestBody UserSpotFavoritesQueryRequest userSpotFavoritesQueryRequest,
                                                                  HttpServletRequest request) {
@@ -204,12 +216,14 @@ public class UserSpotFavoritesController {
     }
 
     /**
+
      * 编辑用户景点收藏关联表（给用户使用）
      *
      * @param userSpotFavoritesEditRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/edit")
     public BaseResponse<Boolean> editUserSpotFavorites(@RequestBody UserSpotFavoritesEditRequest userSpotFavoritesEditRequest, HttpServletRequest request) {
         if (userSpotFavoritesEditRequest == null || userSpotFavoritesEditRequest.getId() <= 0) {
@@ -234,6 +248,4 @@ public class UserSpotFavoritesController {
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR);
         return ResultUtils.success(true);
     }
-
-    // endregion
 }

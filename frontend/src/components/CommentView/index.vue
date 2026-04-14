@@ -1,22 +1,22 @@
 <template>
   <el-card class="comment-view">
-    <!-- 左侧头像 -->
+    
     <el-avatar
       :src="comment.user.userAvatar || '/assets/logo.png'"
       size="default"
       class="avatar"
     />
-    <!-- 右侧内容 -->
+    
     <div class="comment-content">
-      <!-- 用户名 -->
+      
       <div class="comment-header">
         <span class="username">{{ comment.user.userName }}</span>
       </div>
-      <!-- 用户评论内容 -->
-      <div class="comment-body">
+      
+      <div class="comment-body multiline-text">
         {{ comment.content }}
       </div>
-      <!-- 操作区 -->
+      
       <div class="comment-actions">
         <el-row class="actions-row">
           <el-col>
@@ -24,7 +24,7 @@
             <el-text @click="handleReply" type="primary" style="cursor: pointer"
               >回复
             </el-text>
-            <!-- 删除按钮，只有当前用户是评论作者时才显示 -->
+            
             <template v-if="loginUser.id === comment.user.id">
               <el-popconfirm
                 title="你确定要删除该评论吗？"
@@ -45,7 +45,7 @@
         </el-row>
       </div>
 
-      <!-- 二级评论区域 -->
+      
       <div v-if="isReplying" class="secondary-comment">
         <el-input
           id="commentReplyContent"
@@ -60,7 +60,7 @@
         </div>
       </div>
 
-      <!-- 显示二级评论列表 -->
+      
       <div
         v-if="comment.replies && comment.replies.length"
         class="replies-section"
@@ -90,7 +90,7 @@
                 }}</span>
               </el-row>
 
-              <p style="font-size: 14px; margin: 15px 0">{{ reply.content }}</p>
+              <p class="reply-content multiline-text">{{ reply.content }}</p>
               <span class="reply-time">{{ reply.createTime }}</span>
             </div>
           </div>
@@ -153,17 +153,13 @@ const replyContent = ref(""); // 用于存储回复内容
 const isReplying = ref(false); // 是否正在输入二级评论
 const parentId = ref(props.comment.id); // 当前评论的父评论ID
 const showMap = ref(props.showCount);
-// 处理点击回复
 const handleReply = () => {
   isReplying.value = true;
 };
-// 取消二级评论
 const cancelReply = () => {
   isReplying.value = false;
   replyContent.value = ""; // 清空输入框内容
 };
-
-// 提交二级评论
 const submitReply = async () => {
   if (!props.postId) {
     return;
@@ -198,24 +194,17 @@ const submitReply = async () => {
     ElMessage.error("回复失败: " + e.message);
   }
 };
-
-// 处理删除评论
 const handleDelete = () => {
   emit("delete", props.comment.id);
 };
-// 点击展开按钮显示所有回复
-
 const handleExpand = (id, length) => {
   showMap.value = props.showCount;
   showMap.value?.set(id, length);
 };
-// 点击收起按钮，显示前 3 条
 const handleCollapse = (id) => {
   showMap.value = props.showCount;
   showMap.value?.set(id, 3);
 };
-
-// 取消删除事件
 const cancelEvent = () => {
   ElMessage.success({
     duration: 1000,
@@ -316,6 +305,11 @@ const cancelEvent = () => {
   margin-left: 5px;
   font-weight: bold;
   color: #333;
+}
+
+.reply-content {
+  font-size: 14px;
+  margin: 15px 0;
 }
 
 .reply-time {

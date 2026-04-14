@@ -14,10 +14,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
+
  * 增量同步帖子到 es
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 // todo 取消注释开启任务
 //@Component
@@ -32,8 +32,10 @@ public class IncSyncPostToEs {
     private PostEsDao postEsDao;
 
     /**
+
      * 每分钟执行一次
-     */
+     
+ */
     @Scheduled(fixedRate = 60 * 1000)
     public void run() {
         // 查询近 5 分钟内的数据

@@ -35,10 +35,10 @@ import java.util.stream.Collectors;
 import static com.xiaobaitiao.springbootinit.constant.UserConstant.USER_LOGIN_STATE;
 
 /**
+
  * 用户服务实现
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
@@ -52,8 +52,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     private JwtKit jwtKit;
 
     /**
+
      * 盐值，混淆密码
-     */
+     
+ */
     public static final String SALT = "xiaobaitiao";
 
     @Override
@@ -156,11 +158,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     /**
+
      * 获取当前登录用户
      *
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public User getLoginUser(HttpServletRequest request) {
         // 尝试从Session获取用户
@@ -201,11 +205,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     /**
+
      * 获取当前登录用户（允许未登录）
      *
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public User getLoginUserPermitNull(HttpServletRequest request) {
         // 先判断是否已登录
@@ -241,11 +247,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     /**
+
      * 是否为管理员
      *
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public boolean isAdmin(HttpServletRequest request) {
         // 尝试从Session获取用户
@@ -282,10 +290,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     /**
+
      * 用户注销
      *
      * @param request
-     */
+     
+ */
     @Override
     public boolean userLogout(HttpServletRequest request) {
         // 检查Session中是否有用户

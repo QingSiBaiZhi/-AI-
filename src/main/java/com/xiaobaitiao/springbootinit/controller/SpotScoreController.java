@@ -29,10 +29,10 @@ import java.math.RoundingMode;
 import java.util.Optional;
 
 /**
+
  * 景点评分表接口
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @RestController
 @RequestMapping("/spotScore")
@@ -45,15 +45,15 @@ public class SpotScoreController {
     @Resource
     private UserService userService;
 
-    // region 增删改查
-
     /**
+
      * 创建景点评分表
      *
      * @param spotScoreAddRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/add")
     public BaseResponse<Long> addSpotScore(@RequestBody SpotScoreAddRequest spotScoreAddRequest, HttpServletRequest request) {
         ThrowUtils.throwIf(spotScoreAddRequest == null, ErrorCode.PARAMS_ERROR);
@@ -74,12 +74,14 @@ public class SpotScoreController {
     }
 
     /**
+
      * 删除景点评分表
      *
      * @param deleteRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/delete")
     public BaseResponse<Boolean> deleteSpotScore(@RequestBody DeleteRequest deleteRequest, HttpServletRequest request) {
         if (deleteRequest == null || deleteRequest.getId() <= 0) {
@@ -101,11 +103,13 @@ public class SpotScoreController {
     }
 
     /**
+
      * 更新景点评分表（仅管理员可用）
      *
      * @param spotScoreUpdateRequest
      * @return
-     */
+     
+ */
     @PostMapping("/update")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Boolean> updateSpotScore(@RequestBody SpotScoreUpdateRequest spotScoreUpdateRequest) {
@@ -128,11 +132,13 @@ public class SpotScoreController {
     }
 
     /**
+
      * 根据 id 获取景点评分表（封装类）
      *
      * @param id
      * @return
-     */
+     
+ */
     @GetMapping("/get/vo")
     public BaseResponse<SpotScoreVO> getSpotScoreVOById(long id, HttpServletRequest request) {
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
@@ -144,11 +150,13 @@ public class SpotScoreController {
     }
 
     /**
+
      * 分页获取景点评分表列表（仅管理员可用）
      *
      * @param spotScoreQueryRequest
      * @return
-     */
+     
+ */
     @PostMapping("/list/page")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Page<SpotScore>> listSpotScoreByPage(@RequestBody SpotScoreQueryRequest spotScoreQueryRequest) {
@@ -161,12 +169,14 @@ public class SpotScoreController {
     }
 
     /**
+
      * 分页获取景点评分表列表（封装类）
      *
      * @param spotScoreQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/list/page/vo")
     public BaseResponse<Page<SpotScoreVO>> listSpotScoreVOByPage(@RequestBody SpotScoreQueryRequest spotScoreQueryRequest,
                                                                  HttpServletRequest request) {
@@ -182,12 +192,14 @@ public class SpotScoreController {
     }
 
     /**
+
      * 分页获取当前登录用户创建的景点评分表列表
      *
      * @param spotScoreQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/my/list/page/vo")
     public BaseResponse<Page<SpotScoreVO>> listMySpotScoreVOByPage(@RequestBody SpotScoreQueryRequest spotScoreQueryRequest,
                                                                    HttpServletRequest request) {
@@ -207,12 +219,14 @@ public class SpotScoreController {
     }
 
     /**
+
      * 编辑景点评分表（给用户使用）
      *
      * @param spotScoreEditRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/edit")
     public BaseResponse<Boolean> editSpotScore(@RequestBody SpotScoreEditRequest spotScoreEditRequest, HttpServletRequest request) {
         if (spotScoreEditRequest == null || spotScoreEditRequest.getId() <= 0) {
@@ -240,11 +254,13 @@ public class SpotScoreController {
 
 
     /**
+
      * 获取景点的平均评分
      *
      * @param spotId 景点 ID
      * @return 平均评分
-     */
+     
+ */
     @GetMapping("/averageScore")
     public BaseResponse getAverageScore(@RequestParam Long spotId) {
         Optional<Double> averageScoreBySpotId = Optional.ofNullable(spotScoreService.getAverageScoreBySpotId(spotId));
@@ -254,5 +270,4 @@ public class SpotScoreController {
         }
         return ResultUtils.error(ErrorCode.PARAMS_ERROR,"景点评分为空，快来成为第一个评分的人吧");
     }
-    // endregion
 }

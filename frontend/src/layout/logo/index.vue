@@ -29,9 +29,7 @@ export default {
   z-index: 1;
   overflow: hidden; // 防止文字溢出
   white-space: nowrap; // 防止文字换行
-  
-  // 底部边框
-  &::after {
+&::after {
     content: '';
     position: absolute;
     bottom: 0;
@@ -41,9 +39,7 @@ export default {
     background: #e8e8e8;
     transition: all 0.3s ease; // 添加过渡效果
   }
-  
-  // 折叠时的边框样式
-  .layout_slider.fold &::after {
+.layout_slider.fold &::after {
     left: 10px;
     right: 10px;
   }

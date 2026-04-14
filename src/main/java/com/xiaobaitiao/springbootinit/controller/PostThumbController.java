@@ -17,10 +17,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+
  * 帖子点赞接口
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @RestController
 @RequestMapping("/post_thumb")
@@ -34,12 +34,14 @@ public class PostThumbController {
     private UserService userService;
 
     /**
+
      * 点赞 / 取消点赞
      *
      * @param postThumbAddRequest
      * @param request
      * @return resultNum 本次点赞变化数
-     */
+     
+ */
     @PostMapping("/")
     public BaseResponse<Integer> doThumb(@RequestBody PostThumbAddRequest postThumbAddRequest,
             HttpServletRequest request) {

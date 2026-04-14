@@ -49,20 +49,14 @@ import { MdEditor } from "md-editor-v3";
 import "md-editor-v3/lib/style.css";
 import { ElMessage } from "element-plus";
 import { addPostUsingPost } from "@/api/postController";
-
-// 表单数据
 const editForm = ref({
   title: "",
   tags: [], // 标签数据
   content: ""
 });
-
-// 处理内容变化
 const handleContentChange = (content) => {
   editForm.value.content = content;
 };
-
-// 处理提交
 const handleSubmit = async () => {
   if (!editForm.value.title || !editForm.value.content) {
     ElMessage.error("标题和内容不能为空");
@@ -88,15 +82,11 @@ const handleSubmit = async () => {
     ElMessage.error("发帖失败，请稍后重试");
   }
 };
-
-// 处理重置
 const handleReset = () => {
   editForm.value.title = "";
   editForm.value.tags = [];
   editForm.value.content = "";
 };
-
-// 标签验证函数
 const validateTag = (tag) => {
   if (tag.length > 10) {
     return "标签长度不能超过 10 个字符";

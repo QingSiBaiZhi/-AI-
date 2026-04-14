@@ -25,10 +25,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+
  * 弹幕服务实现
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Service
 @Slf4j
@@ -38,11 +38,13 @@ public class BarrageServiceImpl extends ServiceImpl<BarrageMapper, Barrage> impl
     private UserService userService;
 
     /**
+
      * 校验数据
      *
      * @param barrage
      * @param add     对创建的数据进行校验
-     */
+     
+ */
     @Override
     public void validBarrage(Barrage barrage, boolean add) {
         ThrowUtils.throwIf(barrage == null, ErrorCode.PARAMS_ERROR);
@@ -65,11 +67,13 @@ public class BarrageServiceImpl extends ServiceImpl<BarrageMapper, Barrage> impl
     }
 
     /**
+
      * 获取查询条件
      *
      * @param barrageQueryRequest
      * @return
-     */
+     
+ */
     @Override
     public QueryWrapper<Barrage> getQueryWrapper(BarrageQueryRequest barrageQueryRequest) {
         QueryWrapper<Barrage> queryWrapper = new QueryWrapper<>();
@@ -96,12 +100,14 @@ public class BarrageServiceImpl extends ServiceImpl<BarrageMapper, Barrage> impl
     }
 
     /**
+
      * 获取弹幕封装
      *
      * @param barrage
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public BarrageVO getBarrageVO(Barrage barrage, HttpServletRequest request) {
         // 对象转封装类
@@ -109,12 +115,14 @@ public class BarrageServiceImpl extends ServiceImpl<BarrageMapper, Barrage> impl
     }
 
     /**
+
      * 分页获取弹幕封装
      *
      * @param barragePage
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public Page<BarrageVO> getBarrageVOPage(Page<Barrage> barragePage, HttpServletRequest request) {
         List<Barrage> barrageList = barragePage.getRecords();

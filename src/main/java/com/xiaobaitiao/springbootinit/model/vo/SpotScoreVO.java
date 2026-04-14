@@ -14,50 +14,64 @@ import java.util.Date;
 import java.util.List;
 
 /**
+
  * 景点评分表视图
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 public class SpotScoreVO implements Serializable {
 
     /**
+
      * id
-     */
+     
+ */
     private Long id;
 
     /**
+
      * 景点 id
-     */
+     
+ */
     private Long spotId;
 
     /**
+
      * 用户 id
-     */
+     
+ */
     private Long userId;
 
     /**
+
      * 评分（满分5）
-     */
+     
+ */
     private Integer score;
 
     /**
+
      * 创建时间
-     */
+     
+ */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
     private Date createTime;
 
     /**
+
      * 更新时间
-     */
+     
+ */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
     private Date updateTime;
 
     private static final long serialVersionUID = 1L;
 
     /**
+
      * 关联查询用户
-     */
+     
+ */
     private UserVO userVO;
 
     // Getter and Setter methods
@@ -118,11 +132,13 @@ public class SpotScoreVO implements Serializable {
     }
 
     /**
+
      * 封装类转对象
      *
      * @param spotScoreVO
      * @return
-     */
+     
+ */
     public static SpotScore voToObj(SpotScoreVO spotScoreVO) {
         if (spotScoreVO == null) {
             return null;
@@ -133,11 +149,13 @@ public class SpotScoreVO implements Serializable {
     }
 
     /**
+
      * 对象转封装类
      *
      * @param spotScore
      * @return
-     */
+     
+ */
     public static SpotScoreVO objToVo(SpotScore spotScore) {
         if (spotScore == null) {
             return null;

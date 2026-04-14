@@ -4,8 +4,6 @@ declare module "*.vue" {
   const component: DefineComponent<{}, {}, any>;
   export default component;
 }
-
-// 高德地图类型声明
 interface AMap {
   Map: any;
   Marker: any;

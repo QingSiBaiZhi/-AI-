@@ -13,7 +13,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
+
  * 景点数据同步定时任务
+ 
  */
 @Component
 public class SpotSyncTask {
@@ -27,9 +29,11 @@ public class SpotSyncTask {
     private SpotService spotService;
 
     /**
+
      * 每天凌晨2点同步主要城市的景点数据
      * 注意：实际部署时可能需要考虑API调用频率限制
-     */
+     
+ */
     @Scheduled(cron = "0 0 2 * * ?")
     public void syncSpots() {
         log.info("开始同步景点数据...");

@@ -1,6 +1,6 @@
 <template>
   <div class="spot-fee-admin">
-    <!-- 查询区域 -->
+    
     <el-card style="margin-bottom: 10px">
       <el-row :gutter="10">
         <el-col :span="8">
@@ -62,7 +62,7 @@
       </el-row>
     </el-card>
 
-    <!-- 门票列表表格 -->
+    
     <el-card>
       <el-table :data="spotFeeList" style="width: 100%" :loading="loading">
         <el-table-column prop="id" label="门票编号" />
@@ -99,7 +99,7 @@
         </el-table-column>
       </el-table>
 
-      <!-- 分页 -->
+      
       <el-pagination
         style="margin-top: 20px"
         background
@@ -113,7 +113,7 @@
       />
     </el-card>
 
-    <!-- 修改门票的对话框 -->
+    
     <el-dialog
       title="修改门票"
       v-model="editDialogVisible"
@@ -162,7 +162,7 @@
       </span>
     </el-dialog>
 
-    <!-- 添加门票的对话框 -->
+    
     <el-dialog
       title="添加门票"
       v-model="addDialogVisible"
@@ -249,8 +249,6 @@ import {
   updateSpotFeeUsingPost
 } from "@/api/spotFeeController";
 import { listSpotByPageUsingPost } from "@/api/spotController"; // 引入获取景点列表的接口
-
-// 查询参数
 const queryParams = ref({
   id: undefined,
   spotId: undefined,
@@ -258,36 +256,20 @@ const queryParams = ref({
   spotFeeStatus: undefined,
   adminId: undefined
 });
-
-// 门票列表
 const spotFeeList = ref([]);
 const loading = ref<boolean>(false);
-
-// 分页配置
 const paginationConfig = ref({
   pageSize: 10,
   total: 0,
   current: 1
 });
-
-// 对话框状态
 const editDialogVisible = ref(false);
 const addDialogVisible = ref(false);
-
-// 表单引用
 const editFormRef = ref<FormInstance>();
 const addFormRef = ref<FormInstance>();
-
-// 编辑表单数据
 const editForm = ref();
-
-// 添加表单数据
 const addForm = ref({});
-
-// 景点列表
 const spotList = ref<{ id: number; spotName: string }[]>([]);
-
-// 获取所有景点信息
 const getAllSpots = async () => {
   try {
     const res = await listSpotByPageUsingPost({
@@ -306,8 +288,6 @@ const getAllSpots = async () => {
     ElMessage.error("获取景点列表失败");
   }
 };
-
-// 获取门票列表
 const getSpotFeeList = async () => {
   loading.value = true;
   try {
@@ -328,8 +308,6 @@ const getSpotFeeList = async () => {
     loading.value = false;
   }
 };
-
-// 重置查询条件
 const resetQuery = () => {
   queryParams.value = {
     id: undefined,
@@ -340,8 +318,6 @@ const resetQuery = () => {
   };
   getSpotFeeList();
 };
-
-// 显示修改对话框
 const showEditDialog = async (id: number) => {
   loading.value = true;
   try {
@@ -358,8 +334,6 @@ const showEditDialog = async (id: number) => {
     loading.value = false;
   }
 };
-
-// 修改门票
 const editSpotFee = async () => {
   try {
     const res = await updateSpotFeeUsingPost(editForm.value);
@@ -374,8 +348,6 @@ const editSpotFee = async () => {
     ElMessage.error("修改门票失败");
   }
 };
-
-// 添加门票
 const addSpotFee = async () => {
   try {
     const res = await addSpotFeeUsingPost(addForm.value);
@@ -390,8 +362,6 @@ const addSpotFee = async () => {
     ElMessage.error("添加门票失败");
   }
 };
-
-// 删除门票
 const deleteSpotFee = async (row) => {
   try {
     const res = await deleteSpotFeeUsingPost({ id: row.id });
@@ -405,8 +375,6 @@ const deleteSpotFee = async (row) => {
     ElMessage.error("删除门票失败");
   }
 };
-
-// 关闭添加对话框
 const addDialogClosed = () => {
   addForm.value = {
     spotId: 0,
@@ -416,15 +384,11 @@ const addDialogClosed = () => {
     spotFeeStatus: 0
   };
 };
-
-// 关闭修改对话框
 const resetEditField = (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   editDialogVisible.value = false;
   formEl.resetFields();
 };
-
-// 分页处理
 const handleSizeChange = (size: number) => {
   paginationConfig.value.pageSize = size;
   getSpotFeeList();
@@ -434,18 +398,12 @@ const handleCurrentChange = (page: number) => {
   paginationConfig.value.current = page;
   getSpotFeeList();
 };
-
-// 取消删除
 const cancelEvent = () => {
   ElMessage.success("取消删除成功");
 };
-
-// 显示添加对话框
 const showAddDialog = () => {
   addDialogVisible.value = true;
 };
-
-// 初始化加载门票列表和景点列表
 onMounted(() => {
   getSpotFeeList();
   getAllSpots(); // 加载景点列表

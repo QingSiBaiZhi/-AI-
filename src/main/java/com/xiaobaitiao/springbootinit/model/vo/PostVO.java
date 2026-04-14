@@ -9,81 +9,107 @@ import java.util.List;
 import org.springframework.beans.BeanUtils;
 
 /**
+
  * 帖子视图
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 public class PostVO implements Serializable {
 
     /**
+
      * id
-     */
+     
+ */
     private Long id;
 
     /**
+
      * 标题
-     */
+     
+ */
     private String title;
 
     /**
+
      * 内容
-     */
+     
+ */
     private String content;
 
     /**
+
      * 点赞数
-     */
+     
+ */
     private Integer thumbNum;
 
     /**
+
      * 收藏数
-     */
+     
+ */
     private Integer favourNum;
 
     /**
+
      * 创建用户 id
-     */
+     
+ */
     private Long userId;
 
     /**
+
      * 创建时间
-     */
+     
+ */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
     private Date createTime;
 
     /**
+
      * 更新时间
-     */
+     
+ */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
     private Date updateTime;
 
     /**
+
      * 标签列表
-     */
+     
+ */
     private List<String> tagList;
 
     /**
+
      * 创建人信息
-     */
+     
+ */
     private UserVO user;
 
     /**
+
      * 是否已点赞
-     */
+     
+ */
     private Boolean hasThumb;
 
     /**
+
      * 是否已收藏
-     */
+     
+ */
     private Boolean hasFavour;
 
     /**
+
      * 包装类转对象
      *
      * @param postVO
      * @return
-     */
+     
+ */
     public static Post voToObj(PostVO postVO) {
         if (postVO == null) {
             return null;
@@ -96,11 +122,13 @@ public class PostVO implements Serializable {
     }
 
     /**
+
      * 对象转包装类
      *
      * @param post
      * @return
-     */
+     
+ */
     public static PostVO objToVo(Post post) {
         if (post == null) {
             return null;

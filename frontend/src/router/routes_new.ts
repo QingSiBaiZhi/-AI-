@@ -12,8 +12,7 @@ export const constantRoute: RouteRecordRaw[] = [
     }
   },
   {
-    //登录
-    path: "/login",
+path: "/login",
     component: () => import("@/views/login/index.vue"),
     name: "login",
     meta: {
@@ -24,8 +23,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    // 注册
-    path: "/register",
+path: "/register",
     component: () => import("@/views/register/index.vue"),
     name: "register",
     meta: {
@@ -36,8 +34,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    //登录成功以后展示数据的路由
-    path: "/index",
+path: "/index",
     component: () => import("@/layout/index.vue"),
     name: "Layout",
     meta: {
@@ -171,8 +168,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    //404
-    path: "/404",
+path: "/404",
     component: () => import("@/views/404/index.vue"),
     name: "404",
     meta: {
@@ -182,8 +178,6 @@ export const constantRoute: RouteRecordRaw[] = [
     }
   }
 ];
-
-//异步路由 (管理员)
 export const asyncAdminRoute: RouteRecordRaw[] = [
   {
     path: "/admin",
@@ -195,8 +189,7 @@ export const asyncAdminRoute: RouteRecordRaw[] = [
     },
     children: [
       {
-        //用户管理
-        path: "/admin/userManagement",
+path: "/admin/userManagement",
         component: () => import("@/views/admin/userManagement/index.vue"),
         name: "userManagement",
         meta: {
@@ -207,8 +200,7 @@ export const asyncAdminRoute: RouteRecordRaw[] = [
       },
 
       {
-        //权限管理页面
-        path: "/admin/noticeManagement",
+path: "/admin/noticeManagement",
         component: () => import("@/views/admin/noticeManagement/index.vue"),
         name: "noticeManagement",
         meta: {
@@ -218,8 +210,7 @@ export const asyncAdminRoute: RouteRecordRaw[] = [
         }
       },
       {
-        //面经管理页面
-        path: "/admin/postManagement",
+path: "/admin/postManagement",
         component: () => import("@/views/admin/postManagement/index.vue"),
         name: "postManagement",
         meta: {
@@ -229,8 +220,7 @@ export const asyncAdminRoute: RouteRecordRaw[] = [
         }
       },
       {
-        //面经管理页面
-        path: "/admin/aiManagement",
+path: "/admin/aiManagement",
         component: () => import("@/views/admin/aiManagement/index.vue"),
         name: "aiManagement",
         meta: {
@@ -240,8 +230,7 @@ export const asyncAdminRoute: RouteRecordRaw[] = [
         }
       },
       {
-        //景点管理页面
-        path: "/admin/spotManagement",
+path: "/admin/spotManagement",
         component: () => import("@/views/admin/spotManagement/index.vue"),
         name: "spotManagement",
         meta: {
@@ -251,8 +240,7 @@ export const asyncAdminRoute: RouteRecordRaw[] = [
         }
       },
       {
-        //景点路线管理页面
-        path: "/admin/spotRouteManagement",
+path: "/admin/spotRouteManagement",
         component: () => import("@/views/admin/spotRouteManagement/index.vue"),
         name: "spotRouteManagement",
         meta: {
@@ -260,37 +248,12 @@ export const asyncAdminRoute: RouteRecordRaw[] = [
           hidden: false, //代表路由标题在菜单中是否隐藏  true:隐藏 false:不隐藏
           icon: "VideoCameraFilled" //菜单文字左侧的图标，支持 element-plus 全部图标
         }
-      },
-      {
-        //景点门票管理页面
-        path: "/admin/spotFeeManagement",
-        component: () => import("@/views/admin/spotFeeManagement/index.vue"),
-        name: "spotFeeManagement",
-        meta: {
-          title: "景点门票管理", //菜单标题
-          hidden: false, //代表路由标题在菜单中是否隐藏  true:隐藏 false:不隐藏
-          icon: "Money" //菜单文字左侧的图标，支持 element-plus 全部图标
-        }
-      },
-      {
-        //景点订单管理页面
-        path: "/admin/spotOrderManagement",
-        component: () => import("@/views/admin/spotOrderManagement/index.vue"),
-        name: "spotOrderManagement",
-        meta: {
-          title: "景点订单管理", //菜单标题
-          hidden: false, //代表路由标题在菜单中是否隐藏  true:隐藏 false:不隐藏
-          icon: "Notebook" //菜单文字左侧的图标，支持 element-plus 全部图标
-        }
       }
     ]
   }
 ];
-
-//任意路由
 export const anyRoute = {
-  //任意路由
-  path: "/:pathMatch(.*)*",
+path: "/:pathMatch(.*)*",
   redirect: { name: "404" },
   name: "Any",
   meta: {

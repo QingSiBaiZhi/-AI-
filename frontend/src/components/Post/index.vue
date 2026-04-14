@@ -1,6 +1,6 @@
 <template>
   <div class="post-browse">
-    <!-- 搜索区域 -->
+    
     <div class="search-bar">
       <el-row style="display: flex; justify-content: space-between">
         <el-col :span="8" v-if="!addPost">
@@ -20,7 +20,7 @@
       </el-row>
     </div>
     <AddPost v-if="addPost"></AddPost>
-    <!-- 帖子列表 -->
+    
     <div class="post-list" v-if="!addPost">
       <div
         v-for="post in postList"
@@ -28,7 +28,7 @@
         class="post-item"
         @click="goToPostDetail(post.id)"
       >
-        <!-- 用户信息 -->
+        
         <div class="user-info">
           <el-avatar
             :src="post.user?.userAvatar"
@@ -39,15 +39,15 @@
             <span class="post-time">{{ post.createTime }}</span>
           </div>
         </div>
-        <!-- 帖子标题 -->
+        
         <div class="post-header">
           <span class="post-title">{{ post.title }}</span>
         </div>
-        <!-- 帖子内容 -->
-        <div class="post-content">
+        
+        <div class="post-content multiline-text">
           {{ truncateContent(post.content, 30) }}
         </div>
-        <!-- 标签 -->
+        
         <div class="post-footer">
           <div class="post-tags">
             <el-tag
@@ -60,7 +60,7 @@
               {{ tag }}
             </el-tag>
           </div>
-          <!-- 点赞和收藏 -->
+          
           <div class="post-actions">
             <span class="action-item">
               <img src="@/assets/icons/dianzan.svg" width="14" height="14" />
@@ -75,7 +75,7 @@
       </div>
     </div>
 
-    <!-- 分页 -->
+    
     <div class="pagination" v-if="!addPost">
       <el-pagination
         background
@@ -99,22 +99,15 @@ import AddPost from "@/components/AddPost/index.vue";
 import "@/assets/icons/dianzan.svg";
 import { useRouter } from "vue-router";
 import { listMyFavourPostByPageUsingPost } from "@/api/postFavourController";
-
-// 搜索文本
 const searchText = ref("");
-
-// 帖子列表
 const postList = ref([]);
 const addPost = ref(false);
 const router = useRouter(); // 获取路由实例
-// 分页配置
 const paginationConfig = ref({
   current: 1,
   pageSize: 10,
   total: 0
 });
-
-// 获取帖子列表
 const getPostList = async () => {
   try {
     const res = await listMyFavourPostByPageUsingPost({
@@ -132,18 +125,13 @@ const getPostList = async () => {
     ElMessage.error("获取帖子列表失败");
   }
 };
-// 跳转到帖子详情页
 const goToPostDetail = (postId: number) => {
   router.push({ name: "PostDetail", params: { id: postId } });
 };
-
-// 处理搜索
 const handleSearch = () => {
   paginationConfig.value.current = 1;
   getPostList();
 };
-
-// 处理分页
 const handlePageChange = (page: number) => {
   paginationConfig.value.current = page;
   getPostList();
@@ -153,13 +141,9 @@ const handleSizeChange = (val: number) => {
   paginationConfig.value.pageSize = val;
   getPostList();
 };
-
-// 初始化加载帖子列表
 onMounted(() => {
   getPostList();
 });
-
-// 工具函数：截断内容
 const truncateContent = (text: string, length: number) => {
   if (text.length > length) {
     return text.slice(0, length) + "...";

@@ -1,10 +1,10 @@
 package com.xiaobaitiao.springbootinit.common;
 
 /**
+
  * 自定义错误码
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 public enum ErrorCode {
 
@@ -20,13 +20,17 @@ public enum ErrorCode {
     USER_BALANCE_NOT_ENOUGH(50002,"用户余额不足，无法调用 AI");
 
     /**
+
      * 状态码
-     */
+     
+ */
     private final int code;
 
     /**
+
      * 信息
-     */
+     
+ */
     private final String message;
 
     ErrorCode(int code, String message) {

@@ -8,25 +8,20 @@
 
 <script setup lang="ts">
 defineProps({
-  //xlink:href属性值的前缀
-  prefix: {
+prefix: {
     type: String,
     default: "#icon-"
   },
-  //svg矢量图的名字
-  name: String,
-  //svg图标的颜色
-  color: {
+name: String,
+color: {
     type: String,
     default: ""
   },
-  //svg宽度
-  width: {
+width: {
     type: String,
     default: "16px"
   },
-  //svg高度
-  height: {
+height: {
     type: String,
     default: "16px"
   }

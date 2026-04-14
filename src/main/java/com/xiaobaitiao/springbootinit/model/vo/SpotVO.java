@@ -16,67 +16,91 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+
  * 景点表视图
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 public class SpotVO implements Serializable {
 
     /**
+
      * id
-     */
+     
+ */
     private Long id;
     /**
+
      * adminId
-     */
+     
+ */
     private Long adminId;
     /**
+
      * 景点名
-     */
+     
+ */
     private String spotName;
 
     /**
+
      * 景点封面图
-     */
+     
+ */
     private String spotAvatar;
 
     /**
+
      * 景点所在地
-     */
+     
+ */
     private String spotLocation;
     /**
+
      * 景点介绍
-     */
+     
+ */
     private String spotDescription;
     /**
+
      * 景点标签（JSON字符串数组）
-     */
+     
+ */
     private List<String> spotTagList;
     /**
+
      * 收藏量
-     */
+     
+ */
     private Integer favourNum;
 
     /**
+
      * 浏览量
-     */
+     
+ */
     private Integer viewNum;
 
     /**
+
      * 景点状态（1开放，0关闭，默认关闭）
-     */
+     
+ */
     private Integer spotStatus;
 
     /**
+
      * 创建时间
-     */
+     
+ */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
     private Date createTime;
 
     /**
+
      * 更新时间
-     */
+     
+ */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
     private Date updateTime;
 
@@ -182,11 +206,13 @@ public class SpotVO implements Serializable {
     }
 
     /**
+
      * 封装类转对象
      *
      * @param spotVO
      * @return
-     */
+     
+ */
     public static Spot voToObj(SpotVO spotVO) {
         if (spotVO == null) {
             return null;
@@ -199,11 +225,13 @@ public class SpotVO implements Serializable {
     }
 
     /**
+
      * 对象转封装类
      *
      * @param spot
      * @return
-     */
+     
+ */
     public static SpotVO objToVo(Spot spot) {
         if (spot == null) {
             return null;

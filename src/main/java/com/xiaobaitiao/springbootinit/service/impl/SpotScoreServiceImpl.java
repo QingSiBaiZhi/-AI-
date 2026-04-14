@@ -29,10 +29,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+
  * 景点评分表服务实现
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Service
 @Slf4j
@@ -48,11 +48,13 @@ public class SpotScoreServiceImpl extends ServiceImpl<SpotScoreMapper, SpotScore
         return spotScoreMapper.getAverageScoreBySpotId(spotId);
     }
     /**
+
      * 校验数据
      *
      * @param spotScore
      * @param add       对创建的数据进行校验
-     */
+     
+ */
     @Override
     public void validSpotScore(SpotScore spotScore, boolean add) {
         ThrowUtils.throwIf(spotScore == null, ErrorCode.PARAMS_ERROR);
@@ -66,11 +68,13 @@ public class SpotScoreServiceImpl extends ServiceImpl<SpotScoreMapper, SpotScore
     }
 
     /**
+
      * 获取查询条件
      *
      * @param spotScoreQueryRequest
      * @return
-     */
+     
+ */
     @Override
     public QueryWrapper<SpotScore> getQueryWrapper(SpotScoreQueryRequest spotScoreQueryRequest) {
         QueryWrapper<SpotScore> queryWrapper = new QueryWrapper<>();
@@ -96,12 +100,14 @@ public class SpotScoreServiceImpl extends ServiceImpl<SpotScoreMapper, SpotScore
     }
 
     /**
+
      * 获取景点评分表封装
      *
      * @param spotScore
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public SpotScoreVO getSpotScoreVO(SpotScore spotScore, HttpServletRequest request) {
         // 对象转封装类
@@ -110,12 +116,14 @@ public class SpotScoreServiceImpl extends ServiceImpl<SpotScoreMapper, SpotScore
 
 
     /**
+
      * 分页获取景点评分表封装
      *
      * @param spotScorePage
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public Page<SpotScoreVO> getSpotScoreVOPage(Page<SpotScore> spotScorePage, HttpServletRequest request) {
         List<SpotScore> spotScoreList = spotScorePage.getRecords();
@@ -125,8 +133,6 @@ public class SpotScoreServiceImpl extends ServiceImpl<SpotScoreMapper, SpotScore
         }
         // 对象列表 => 封装对象列表
         List<SpotScoreVO> spotScoreVOList = spotScoreList.stream().map(SpotScoreVO::objToVo).collect(Collectors.toList());
-
-        // region 可选
         // 1. 关联查询用户信息
         Set<Long> userIdSet = spotScoreList.stream().map(SpotScore::getUserId).collect(Collectors.toSet());
         Map<Long, List<User>> userIdUserListMap = userService.listByIds(userIdSet).stream()
@@ -140,7 +146,6 @@ public class SpotScoreServiceImpl extends ServiceImpl<SpotScoreMapper, SpotScore
             }
             spotScoreVO.setUserVO(userService.getUserVO(user));
         });
-        // endregion
 
         spotScoreVOPage.setRecords(spotScoreVOList);
         return spotScoreVOPage;

@@ -9,94 +9,128 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
+
  * 景点查询请求封装类
+ 
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class SpotQueryRequest extends PageRequest implements Serializable {
 
     /**
+
      * id
-     */
+     
+ */
     private Long id;
 
     /**
+
      * id
-     */
+     
+ */
     private Long notId;
 
     /**
+
      * 搜索词
-     */
+     
+ */
     private String searchText;
 
     /**
+
      * 标题
-     */
+     
+ */
     private String title;
 
     /**
+
      * 内容
-     */
+     
+ */
     private String content;
 
     /**
+
      * 标签列表
-     */
+     
+ */
     private List<String> tags;
 
     /**
+
      * 创建用户 id
-     */
+     
+ */
     private Long userId;
 
     /**
+
      * 景点名
-     */
+     
+ */
     private String spotName;
 
     /**
+
      * 景点所在地
-     */
+     
+ */
     private String spotLocation;
 
     /**
+
      * 景点标签
-     */
+     
+ */
     private String spotTags;
 
     /**
+
      * 景点标签列表
-     */
+     
+ */
     @TableField(exist = false)
     private List<String> spotTagList;
 
     /**
+
      * 搜索关键词
-     */
+     
+ */
     @TableField(exist = false)
     private String keyword;
 
     /**
+
      * 搜索城市
-     */
+     
+ */
     @TableField(exist = false)
     private String city;
 
     /**
+
      * 最大导入数量
-     */
+     
+ */
     @TableField(exist = false)
     private Integer maxCount;
 
     /**
+
      * adminId
-     */
+     
+ */
     private Long adminId;
 
     /**
+
      * 是否具备景点封面图（true=有，false=无）
-     */
+     
+ */
     @TableField(exist = false)
     private Boolean hasAvatar;
     

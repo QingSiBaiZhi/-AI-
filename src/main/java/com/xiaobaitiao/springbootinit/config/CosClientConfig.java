@@ -10,33 +10,40 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 腾讯云对象存储客户端
+
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Configuration
 @ConfigurationProperties(prefix = "cos.client")
 public class CosClientConfig {
 
     /**
+
      * accessKey
-     */
+     
+ */
     private String accessKey;
 
     /**
+
      * secretKey
-     */
+     
+ */
     private String secretKey;
 
     /**
+
      * 区域
-     */
+     
+ */
     private String region;
 
     /**
+
      * 桶名
-     */
+     
+ */
     private String bucket;
 
     @Bean

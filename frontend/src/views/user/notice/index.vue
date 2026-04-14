@@ -15,7 +15,7 @@
       <article v-for="item in noticeList" :key="item.id" class="notice-item apple-card">
         <h3>{{ item.noticeTitle }}</h3>
         <p class="notice-meta">{{ item.createTime }}</p>
-        <p class="notice-content">{{ item.noticeContent }}</p>
+        <p class="notice-content multiline-text">{{ item.noticeContent }}</p>
       </article>
     </section>
 

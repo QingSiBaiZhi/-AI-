@@ -5,19 +5,25 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
+
  * 景点同步请求封装类
+ 
  */
 @Data
 public class SpotSyncRequest implements Serializable {
 
     /**
+
      * 城市名称
-     */
+     
+ */
     private String city;
 
     /**
+
      * 搜索关键词
-     */
+     
+ */
     private String keyword;
 
     private static final long serialVersionUID = 1L;

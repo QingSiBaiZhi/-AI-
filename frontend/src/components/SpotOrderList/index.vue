@@ -1,6 +1,6 @@
 <template>
   <div class="order-list-container">
-    <!-- 订单列表 -->
+    
     <el-card
       v-for="order in props.spotOrderList"
       :key="order.id"
@@ -48,20 +48,14 @@
 <script setup lang="ts">
 import { ElCard, ElTag, ElDivider } from "element-plus";
 import dayjs from "dayjs";
-
-// 定义 props
 const props = defineProps({
   spotOrderList: {
     type: Array
   }
 });
-
-// 格式化时间
 const formatTime = (time?: string) => {
   return time ? dayjs(time).format("YYYY-MM-DD HH:mm") : "未知时间";
 };
-
-// 获取支付状态对应的标签类型
 const getPayStatusTagType = (payStatus?: number) => {
   switch (payStatus) {
     case 1:
@@ -72,8 +66,6 @@ const getPayStatusTagType = (payStatus?: number) => {
       return "info"; // 其他状态
   }
 };
-
-// 获取支付状态对应的文本
 const getPayStatusText = (payStatus?: number) => {
   switch (payStatus) {
     case 1:

@@ -14,42 +14,52 @@ import java.util.Date;
 import java.util.List;
 
 /**
+
  * 用户对话表视图
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 public class UserAiMessageVO implements Serializable {
 
-    /**
-     *
-     */
+    
     private Long id;
 
     /**
+
      * 用户输入
-     */
+     
+ */
     private String userInputText;
 
     /**
+
      * AI 生成结果
-     */
+     
+ */
     private String aiGenerateText;
 
     /**
+
      * 用户ID
-     */
+     
+ */
     private Long userId;
 
+    private String conversationId;
+
     /**
+
      * 创建时间
-     */
+     
+ */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
     private Date createTime;
 
     /**
+
      * 更新时间
-     */
+     
+ */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
     private Date updateTime;
 
@@ -87,6 +97,14 @@ public class UserAiMessageVO implements Serializable {
         this.userId = userId;
     }
 
+    public String getConversationId() {
+        return conversationId;
+    }
+
+    public void setConversationId(String conversationId) {
+        this.conversationId = conversationId;
+    }
+
     public Date getCreateTime() {
         return createTime;
     }
@@ -105,11 +123,13 @@ public class UserAiMessageVO implements Serializable {
 
     private static final long serialVersionUID = 1L;
     /**
+
      * 封装类转对象
      *
      * @param userAiMessageVO
      * @return
-     */
+     
+ */
     public static UserAiMessage voToObj(UserAiMessageVO userAiMessageVO) {
         if (userAiMessageVO == null) {
             return null;
@@ -120,11 +140,13 @@ public class UserAiMessageVO implements Serializable {
     }
 
     /**
+
      * 对象转封装类
      *
      * @param userAiMessage
      * @return
-     */
+     
+ */
     public static UserAiMessageVO objToVo(UserAiMessage userAiMessage) {
         if (userAiMessage == null) {
             return null;

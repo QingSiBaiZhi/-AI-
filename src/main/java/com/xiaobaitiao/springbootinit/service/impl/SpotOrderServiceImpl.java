@@ -31,10 +31,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+
  * 景点订单表服务实现
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Service
 @Slf4j
@@ -46,11 +46,13 @@ public class SpotOrderServiceImpl extends ServiceImpl<SpotOrderMapper, SpotOrder
     private SpotService spotService;
 
     /**
+
      * 校验数据
      *
      * @param spotOrder
      * @param add       对创建的数据进行校验
-     */
+     
+ */
     @Override
     public void validSpotOrder(SpotOrder spotOrder, boolean add) {
         ThrowUtils.throwIf(spotOrder == null, ErrorCode.PARAMS_ERROR);
@@ -73,11 +75,13 @@ public class SpotOrderServiceImpl extends ServiceImpl<SpotOrderMapper, SpotOrder
     }
 
     /**
+
      * 获取查询条件
      *
      * @param spotOrderQueryRequest
      * @return
-     */
+     
+ */
     @Override
     public QueryWrapper<SpotOrder> getQueryWrapper(SpotOrderQueryRequest spotOrderQueryRequest) {
         QueryWrapper<SpotOrder> queryWrapper = new QueryWrapper<>();
@@ -109,12 +113,14 @@ public class SpotOrderServiceImpl extends ServiceImpl<SpotOrderMapper, SpotOrder
     }
 
     /**
+
      * 获取景点订单表封装
      *
      * @param spotOrder
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public SpotOrderVO getSpotOrderVO(SpotOrder spotOrder, HttpServletRequest request) {
         // 对象转封装类
@@ -123,12 +129,14 @@ public class SpotOrderServiceImpl extends ServiceImpl<SpotOrderMapper, SpotOrder
     }
 
     /**
+
      * 分页获取景点订单表封装
      *
      * @param spotOrderPage
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public Page<SpotOrderVO> getSpotOrderVOPage(Page<SpotOrder> spotOrderPage, HttpServletRequest request) {
         List<SpotOrder> spotOrderList = spotOrderPage.getRecords();

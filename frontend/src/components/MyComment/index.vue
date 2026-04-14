@@ -24,7 +24,7 @@
               </slot>
             </div>
 
-            <div class="comment-content">
+            <div class="comment-content multiline-text">
               <strong>评论内容：</strong> {{ item.content }}
             </div>
           </el-card>
@@ -39,8 +39,6 @@ import { ref, onMounted } from "vue";
 import { listMyCommentsUsingPost } from "@/api/commentController"; // API 请求函数
 import { ElMessage } from "element-plus";
 import dayjs from "dayjs";
-
-// 定义评论类型
 interface MyComment {
   id: string;
   postId: string;
@@ -49,11 +47,7 @@ interface MyComment {
   updateTime: string;
   content: string;
 }
-
-// 定义 myComments 的状态
 const myComments = ref<MyComment[]>([]);
-
-// 获取评论的函数
 const getComments = async () => {
   try {
     const res = await listMyCommentsUsingPost();
@@ -62,13 +56,9 @@ const getComments = async () => {
     ElMessage.error(`获取我的评论失败，${e.message}`);
   }
 };
-
-// 格式化时间的函数
 const formatDate = (date: string) => {
   return dayjs(date).format("YYYY-MM-DD HH:mm:ss");
 };
-
-// 在组件挂载时获取评论数据
 onMounted(() => {
   getComments();
 });

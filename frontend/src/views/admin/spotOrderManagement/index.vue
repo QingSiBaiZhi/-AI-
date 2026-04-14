@@ -1,6 +1,6 @@
 <template>
   <div class="spot-order-admin">
-    <!-- 查询区域 -->
+    
     <el-card style="margin-bottom: 10px">
       <el-row :gutter="10">
         <el-col :span="6">
@@ -62,7 +62,7 @@
       </el-row>
     </el-card>
 
-    <!-- 订单列表表格 -->
+    
     <el-card>
       <el-table :data="spotOrderList" style="width: 100%" :loading="loading">
         <el-table-column prop="id" label="订单编号" />
@@ -98,7 +98,7 @@
         </el-table-column>
       </el-table>
 
-      <!-- 分页 -->
+      
       <el-pagination
         style="margin-top: 20px"
         background
@@ -112,7 +112,7 @@
       />
     </el-card>
 
-    <!-- 修改订单的对话框 -->
+    
     <el-dialog
       title="修改订单"
       v-model="editDialogVisible"
@@ -147,7 +147,7 @@
       </span>
     </el-dialog>
 
-    <!-- 添加订单的对话框 -->
+    
     <el-dialog
       title="添加订单"
       v-model="addDialogVisible"
@@ -212,8 +212,6 @@ import {
   listSpotOrderByPageUsingPost,
   updateSpotOrderUsingPost
 } from "@/api/spotOrderController";
-
-// 查询参数
 const queryParams = ref({
   id: undefined,
   spotFeeId: undefined,
@@ -221,27 +219,17 @@ const queryParams = ref({
   userName: "",
   payStatus: undefined
 });
-
-// 订单列表
 const spotOrderList = ref([]);
 const loading = ref<boolean>(false);
-
-// 分页配置
 const paginationConfig = ref({
   pageSize: 10,
   total: 0,
   current: 1
 });
-
-// 对话框状态
 const editDialogVisible = ref(false);
 const addDialogVisible = ref(false);
-
-// 表单引用
 const editFormRef = ref<FormInstance>();
 const addFormRef = ref<FormInstance>();
-
-// 编辑表单数据
 const editForm = ref({
   id: 0,
   spotFeeId: 0,
@@ -251,8 +239,6 @@ const editForm = ref({
   paymentAmount: 0,
   payStatus: 0
 });
-
-// 添加表单数据
 const addForm = ref({
   spotFeeId: 0,
   userId: 0,
@@ -261,8 +247,6 @@ const addForm = ref({
   paymentAmount: 0,
   payStatus: 0
 });
-
-// 获取订单列表
 const getSpotOrderList = async () => {
   loading.value = true;
   try {
@@ -283,8 +267,6 @@ const getSpotOrderList = async () => {
     loading.value = false;
   }
 };
-
-// 重置查询条件
 const resetQuery = () => {
   queryParams.value = {
     id: undefined,
@@ -295,8 +277,6 @@ const resetQuery = () => {
   };
   getSpotOrderList();
 };
-
-// 显示修改对话框
 const showEditDialog = async (id: number) => {
   loading.value = true;
   try {
@@ -319,8 +299,6 @@ const showEditDialog = async (id: number) => {
     loading.value = false;
   }
 };
-
-// 修改订单
 const editSpotOrder = async () => {
   try {
     const res = await updateSpotOrderUsingPost(editForm.value);
@@ -335,8 +313,6 @@ const editSpotOrder = async () => {
     ElMessage.error("修改订单失败");
   }
 };
-
-// 添加订单
 const addSpotOrder = async () => {
   try {
     const res = await addSpotOrderUsingPost(addForm.value);
@@ -351,8 +327,6 @@ const addSpotOrder = async () => {
     ElMessage.error("添加订单失败");
   }
 };
-
-// 删除订单
 const deleteSpotOrder = async (row) => {
   try {
     const res = await deleteSpotOrderUsingPost({ id: row.id });
@@ -366,8 +340,6 @@ const deleteSpotOrder = async (row) => {
     ElMessage.error("删除订单失败");
   }
 };
-
-// 关闭添加对话框
 const addDialogClosed = () => {
   addForm.value = {
     spotFeeId: 0,
@@ -378,15 +350,11 @@ const addDialogClosed = () => {
     payStatus: 0
   };
 };
-
-// 关闭修改对话框
 const resetEditField = (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   editDialogVisible.value = false;
   formEl.resetFields();
 };
-
-// 分页处理
 const handleSizeChange = (size: number) => {
   paginationConfig.value.pageSize = size;
   getSpotOrderList();
@@ -396,18 +364,12 @@ const handleCurrentChange = (page: number) => {
   paginationConfig.value.current = page;
   getSpotOrderList();
 };
-
-// 取消删除
 const cancelEvent = () => {
   ElMessage.success("取消删除成功");
 };
-
-// 显示添加对话框
 const showAddDialog = () => {
   addDialogVisible.value = true;
 };
-
-// 初始化加载订单列表
 onMounted(() => {
   getSpotOrderList();
 });

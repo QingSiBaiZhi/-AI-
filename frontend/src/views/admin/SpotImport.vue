@@ -7,7 +7,7 @@
         </div>
       </template>
 
-      <!-- 搜索区域 -->
+      
       <el-form :model="searchForm" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="8">
@@ -63,7 +63,7 @@
         </el-form-item>
       </el-form>
 
-      <!-- 搜索结果 -->
+      
       <el-table
         v-if="searchResults.length > 0"
         :data="searchResults"
@@ -91,7 +91,7 @@
         </el-table-column>
       </el-table>
 
-      <!-- 导入统计 -->
+      
       <el-alert
         v-if="importResult"
         :title="`成功导入 ${importResult.importedCount} 条数据`"
@@ -123,15 +123,11 @@ import {
   importSpotsUsingPost,
   importSpotsByKeywordUsingPost
 } from "@/api/spotController";
-
-// 搜索表单
 const searchForm = reactive({
   city: "海口",
   keyword: "景点",
   maxCount: 100
 });
-
-// 状态
 const searchLoading = ref(false);
 const importLoading = ref(false);
 const searchResults = ref<any[]>([]);
@@ -185,9 +181,7 @@ const handleImport = async () => {
     if (response.code === 0 && response.data) {
       importResult.value = response.data;
       ElMessage.success(`成功导入 ${response.data.importedCount} 条数据`);
-
-      // 刷新搜索结果
-      handleSearch();
+handleSearch();
     } else {
       ElMessage.error("导入失败");
     }
@@ -225,9 +219,7 @@ const handleImportByKeyword = async () => {
       ElMessage.success(
         `成功导入 ${response.data.importedCount} 条 [${searchForm.keyword}] 数据`
       );
-
-      // 刷新搜索结果
-      handleSearch();
+handleSearch();
     } else {
       ElMessage.error("导入失败");
     }

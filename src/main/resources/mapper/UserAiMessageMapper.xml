@@ -9,6 +9,7 @@
             <result property="userInputText" column="userInputText" jdbcType="VARCHAR"/>
             <result property="aiGenerateText" column="aiGenerateText" jdbcType="VARCHAR"/>
             <result property="userId" column="userId" jdbcType="BIGINT"/>
+            <result property="conversationId" column="conversationId" jdbcType="VARCHAR"/>
             <result property="createTime" column="createTime" jdbcType="TIMESTAMP"/>
             <result property="updateTime" column="updateTime" jdbcType="TIMESTAMP"/>
             <result property="isDelete" column="isDelete" jdbcType="TINYINT"/>
@@ -16,7 +17,7 @@
 
     <sql id="Base_Column_List">
         id,userInputText,aiGenerateText,
-        userId,createTime,updateTime,
+        userId,conversationId,createTime,updateTime,
         isDelete
     </sql>
 </mapper>

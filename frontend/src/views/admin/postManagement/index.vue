@@ -1,6 +1,6 @@
 <template>
   <div class="post-admin">
-    <!-- 查询区域 -->
+    
     <el-card style="margin-bottom: 10px">
       <el-row :gutter="10">
         <el-col :span="6">
@@ -53,16 +53,21 @@
       </el-row>
     </el-card>
 
-    <!-- 帖子列表表格 -->
+    
     <el-card>
       <el-table :data="postList" style="width: 100%" :loading="loading">
         <el-table-column prop="title" label="标题" />
-        <el-table-column
-          prop="content"
-          label="内容"
-          width="200px"
-          show-overflow-tooltip
-        />
+        <el-table-column prop="content" label="内容" width="220px">
+          <template #default="{ row }">
+            <el-tooltip
+              :content="row.content || '-'"
+              placement="top"
+              popper-class="multiline-table-tooltip"
+            >
+              <div class="multiline-table-cell">{{ row.content || "-" }}</div>
+            </el-tooltip>
+          </template>
+        </el-table-column>
         <el-table-column prop="tags" label="标签" width="200px">
           <template #default="{ row }">
             <el-tag
@@ -97,7 +102,7 @@
         </el-table-column>
       </el-table>
 
-      <!-- 分页 -->
+      
       <el-pagination
         style="margin-top: 20px"
         background
@@ -111,7 +116,7 @@
       />
     </el-card>
 
-    <!-- 修改帖子的对话框 -->
+    
     <el-dialog
       title="修改帖子"
       v-model="editDialogVisible"
@@ -147,7 +152,7 @@
       </span>
     </el-dialog>
 
-    <!-- 添加帖子的对话框 -->
+    
     <el-dialog
       title="添加帖子"
       v-model="addDialogVisible"
@@ -206,50 +211,34 @@ import {
   listPostByPageUsingPost,
   updatePostUsingPost
 } from "@/api/postController";
-
-// 查询参数
 const queryParams = ref({
   title: "",
   content: "",
   tags: [],
   userId: ""
 });
-
-// 帖子列表
 const postList = ref([]);
 const loading = ref<boolean>(false);
-
-// 分页配置
 const paginationConfig = ref({
   pageSize: 10,
   total: 0,
   current: 1
 });
-
-// 对话框状态
 const editDialogVisible = ref(false);
 const addDialogVisible = ref(false);
-
-// 表单引用
 const editFormRef = ref<FormInstance>();
 const addFormRef = ref<FormInstance>();
-
-// 编辑表单数据
 const editForm = ref({
   id: 0,
   title: "",
   content: "",
   tagList: []
 });
-
-// 添加表单数据
 const addForm = ref({
   title: "",
   content: "",
   tags: []
 });
-
-// 获取帖子列表
 const getPostList = async () => {
   loading.value = true;
   try {
@@ -259,8 +248,7 @@ const getPostList = async () => {
       pageSize: paginationConfig.value.pageSize
     });
     if (res.code === 200) {
-      // 处理 tags 数据
-      postList.value = res.data.records.map((item) => {
+postList.value = res.data.records.map((item) => {
         return {
           ...item,
           tags: JSON.parse(item.tags)
@@ -276,8 +264,6 @@ const getPostList = async () => {
     loading.value = false;
   }
 };
-
-// 重置查询条件
 const resetQuery = () => {
   queryParams.value = {
     title: "",
@@ -287,15 +273,12 @@ const resetQuery = () => {
   };
   getPostList();
 };
-
-// 显示修改对话框
 const showEditDialog = async (id: number) => {
   loading.value = true;
   try {
     const res = await getPostVoByIdUsingGet({ id });
     if (res.code === 200) {
-      // 处理 tags 数据
-      editForm.value = res.data;
+editForm.value = res.data;
       editDialogVisible.value = true;
     } else {
       ElMessage.error("获取帖子信息失败");
@@ -306,8 +289,6 @@ const showEditDialog = async (id: number) => {
     loading.value = false;
   }
 };
-
-// 修改帖子
 const editPost = async () => {
   try {
     const res = await updatePostUsingPost({
@@ -327,8 +308,6 @@ const editPost = async () => {
     ElMessage.error("修改帖子失败");
   }
 };
-
-// 添加帖子
 const addPost = async () => {
   try {
     const res = await addPostUsingPost(addForm.value);
@@ -343,8 +322,6 @@ const addPost = async () => {
     ElMessage.error("添加帖子失败");
   }
 };
-
-// 删除帖子
 const deletePost = async (row) => {
   try {
     const res = await deletePostUsingPost({ id: row.id });
@@ -358,20 +335,14 @@ const deletePost = async (row) => {
     ElMessage.error("删除帖子失败");
   }
 };
-
-// 关闭添加对话框
 const addDialogClosed = () => {
   addForm.value = { title: "", content: "", tags: [] };
 };
-
-// 关闭修改对话框
 const resetEditField = (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   editDialogVisible.value = false;
   formEl.resetFields();
 };
-
-// 分页处理
 const handleSizeChange = (size: number) => {
   paginationConfig.value.pageSize = size;
   getPostList();
@@ -381,26 +352,18 @@ const handleCurrentChange = (page: number) => {
   paginationConfig.value.current = page;
   getPostList();
 };
-
-// 标签验证
 const validateTag = (tag: string) => {
   if (tag.length > 10) {
     return "标签长度不能超过 10 个字符";
   }
   return true;
 };
-
-// 取消删除
 const cancelEvent = () => {
   ElMessage.success("取消删除成功");
 };
-
-// 显示添加对话框
 const showAddDialog = () => {
   addDialogVisible.value = true;
 };
-
-// 初始化加载帖子列表
 onMounted(() => {
   getPostList();
 });

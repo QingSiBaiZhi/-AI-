@@ -1,6 +1,6 @@
 <template>
   <div class="spot-admin">
-    <!-- 查询区域 -->
+    
     <el-card style="margin-bottom: 10px">
       <el-row :gutter="10">
         <el-col :span="6">
@@ -78,7 +78,7 @@
       </el-row>
     </el-card>
 
-    <!-- 景点列表表格 -->
+    
     <el-card>
       <el-table
         ref="spotTableRef"
@@ -91,12 +91,17 @@
         <el-table-column prop="id" label="景点编号" />
         <el-table-column prop="spotName" label="景点名称" />
         <el-table-column prop="spotLocation" label="景点坐标" />
-        <el-table-column
-          prop="spotDescription"
-          label="景点介绍"
-          width="200px"
-          show-overflow-tooltip
-        />
+        <el-table-column prop="spotDescription" label="景点介绍" width="220px">
+          <template #default="{ row }">
+            <el-tooltip
+              :content="row.spotDescription || '-'"
+              placement="top"
+              popper-class="multiline-table-tooltip"
+            >
+              <div class="multiline-table-cell">{{ row.spotDescription || "-" }}</div>
+            </el-tooltip>
+          </template>
+        </el-table-column>
         <el-table-column prop="spotAvatar" label="景点封面图">
           <template #default="scope">
             <img
@@ -137,7 +142,7 @@
         </el-table-column>
       </el-table>
 
-      <!-- 分页 -->
+      
       <el-pagination
         style="margin-top: 20px"
         background
@@ -151,7 +156,7 @@
       />
     </el-card>
 
-    <!-- 修改景点的对话框 -->
+    
     <el-dialog
       title="修改景点"
       v-model="editDialogVisible"
@@ -202,7 +207,7 @@
       </span>
     </el-dialog>
 
-    <!-- 添加景点的对话框 -->
+    
     <el-dialog
       title="添加景点"
       v-model="addDialogVisible"
@@ -210,7 +215,7 @@
       @close="addDialogClosed"
     >
       <el-row :gutter="20">
-        <!-- 左侧：高德地图搜索 -->
+        
         <el-col :span="14">
           <div style="margin-bottom: 10px">
             <el-input
@@ -278,7 +283,7 @@
           </div>
         </el-col>
 
-        <!-- 右侧：表单填写 -->
+        
         <el-col :span="10">
           <el-form :model="addForm" ref="addFormRef" label-width="100px">
             <el-form-item label="景点名称" prop="spotName">
@@ -355,8 +360,6 @@ import {
   listSpotByPageUsingPost,
   updateSpotUsingPost
 } from "@/api/spotController";
-
-// 高德地图相关
 let map: any = null;
 let marker: any = null;
 let placeSearch: any = null;
@@ -366,8 +369,6 @@ const selectedPlace = ref<any>(null);
 const router = useRouter();
 const spotTableRef = ref<any>(null);
 const selectedIdList = ref<Array<number | string>>([]);
-
-// 查询参数
 const queryParams = ref<{
   spotName: string;
   spotLocation: string;
@@ -381,27 +382,17 @@ const queryParams = ref<{
   adminId: "",
   hasAvatar: undefined
 });
-
-// 景点列表
 const spotList = ref([]);
 const loading = ref<boolean>(false);
-
-// 分页配置
 const paginationConfig = ref({
   pageSize: 10,
   total: 0,
   current: 1
 });
-
-// 对话框状态
 const editDialogVisible = ref(false);
 const addDialogVisible = ref(false);
-
-// 表单引用
 const editFormRef = ref<FormInstance>();
 const addFormRef = ref<FormInstance>();
-
-// 编辑表单数据
 const editForm = ref({
   id: 0,
   spotName: "",
@@ -410,8 +401,6 @@ const editForm = ref({
   spotTagList: [],
   spotDescription: ""
 });
-
-// 添加表单数据
 const addForm = ref({
   spotName: "",
   spotLocation: "",
@@ -419,23 +408,17 @@ const addForm = ref({
   spotTagList: [],
   spotDescription: ""
 });
-
-// 解析 tags 字段的辅助函数
 const parseTags = (tagsStr: string) => {
   if (!tagsStr) return [];
   try {
-    // 先尝试 JSON 解析
-    return JSON.parse(tagsStr);
+return JSON.parse(tagsStr);
   } catch {
-    // 如果失败，按分号或逗号分割
-    return tagsStr
+return tagsStr
       .split(/[;,]/)
       .map((t) => t.trim())
       .filter((t) => t);
   }
 };
-
-// 获取景点列表
 const getSpotList = async () => {
   loading.value = true;
   try {
@@ -447,8 +430,7 @@ const getSpotList = async () => {
     console.log("景点列表响应:", res);
 
     if (res.code === 200) {
-      // 处理 tags 数据
-      spotList.value = res.data.records.map((item) => ({
+spotList.value = res.data.records.map((item) => ({
         ...item,
         tags: parseTags(item.spotTags)
       }));
@@ -496,8 +478,6 @@ const handleSelectionChange = (rows: any[]) => {
 const goToSpotImport = () => {
   router.push("/admin/spot-import");
 };
-
-// 重置查询条件
 const resetQuery = () => {
   queryParams.value = {
     spotName: "",
@@ -508,15 +488,12 @@ const resetQuery = () => {
   };
   getSpotList();
 };
-
-// 显示修改对话框
 const showEditDialog = async (id: number) => {
   loading.value = true;
   try {
     const res = await getSpotVoByIdUsingGet({ id });
     if (res.code === 200) {
-      // 处理 tags 数据
-      editForm.value = res.data;
+editForm.value = res.data;
       editDialogVisible.value = true;
     } else {
       ElMessage.error("获取景点信息失败");
@@ -527,8 +504,6 @@ const showEditDialog = async (id: number) => {
     loading.value = false;
   }
 };
-
-// 修改景点
 const editSpot = async () => {
   try {
     const res = await updateSpotUsingPost({
@@ -548,14 +523,11 @@ const editSpot = async () => {
     ElMessage.error("修改景点失败");
   }
 };
-
-// 添加景点
 const addSpot = async () => {
   console.log("🔴 addSpot 函数被调用");
 
   try {
-    // 先验证必填字段
-    if (!addForm.value.spotName) {
+if (!addForm.value.spotName) {
       ElMessage.error("请输入景点名称");
       return;
     }
@@ -569,9 +541,7 @@ const addSpot = async () => {
 
     const res = await addSpotUsingPost(addForm.value);
     console.log("添加景点响应:", res);
-
-    // 检查 res 是否存在
-    if (!res) {
+if (!res) {
       ElMessage.error("添加景点失败：服务器无响应");
       return;
     }
@@ -586,8 +556,7 @@ const addSpot = async () => {
     }
   } catch (error: any) {
     console.error("添加景点异常:", error);
-    // 详细输出错误信息
-    if (error.response) {
+if (error.response) {
       console.error("错误响应状态:", error.response.status);
       console.error("错误响应数据:", error.response.data);
       ElMessage.error(
@@ -601,8 +570,6 @@ const addSpot = async () => {
     }
   }
 };
-
-// 删除景点
 const deleteSpot = async (row) => {
   try {
     const res = await deleteSpotUsingPost({ id: row.id });
@@ -655,20 +622,14 @@ const handleBatchDelete = async () => {
     ElMessage.error(error?.message || "批量删除失败");
   }
 };
-
-// 关闭添加对话框
 const addDialogClosed = () => {
   addForm.value = { name: "", description: "", tags: [] };
 };
-
-// 关闭修改对话框
 const resetEditField = (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   editDialogVisible.value = false;
   formEl.resetFields();
 };
-
-// 分页处理
 const handleSizeChange = (size: number) => {
   paginationConfig.value.pageSize = size;
   getSpotList();
@@ -678,43 +639,30 @@ const handleCurrentChange = (page: number) => {
   paginationConfig.value.current = page;
   getSpotList();
 };
-
-// 标签验证
 const validateTag = (tag: string) => {
   if (tag.length > 10) {
     return "标签长度不能超过 10 个字符";
   }
   return true;
 };
-
-// 取消删除
 const cancelEvent = () => {
   ElMessage.success("取消删除成功");
 };
-
-// 显示添加对话框
 const showAddDialog = () => {
   addDialogVisible.value = true;
 };
-
-// 监听对话框打开，自动初始化地图
 watch(addDialogVisible, async (newVal) => {
   if (newVal) {
-    // 等待对话框完全渲染
-    await nextTick();
+await nextTick();
     initAMap();
   }
 });
-
-// 初始化高德地图
 const initAMap = async () => {
   if (!window.AMap) {
     ElMessage.error("高德地图加载失败，请检查网络");
     return;
   }
-
-  // 创建地图
-  map = new window.AMap.Map("container", {
+map = new window.AMap.Map("container", {
     zoom: 11,
     center: [116.397428, 39.90923], // 默认北京
     viewMode: "3D"
@@ -737,9 +685,7 @@ const initAMap = async () => {
     console.error("PlaceSearch 插件加载失败:", error);
     ElMessage.error("地图服务加载失败");
   }
-
-  // 地图点击事件
-  map.on("click", (e: any) => {
+map.on("click", (e: any) => {
     const lnglat = e.lnglat;
     selectPlace({
       name: "",
@@ -751,20 +697,15 @@ const initAMap = async () => {
     });
   });
 };
-
-// 搜索地点
 const searchPlaces = async () => {
   if (!searchKeyword.value.trim()) {
     ElMessage.warning("请输入搜索关键词");
     return;
   }
-
-  // 如果地图未初始化，先初始化
-  if (!placeSearch) {
+if (!placeSearch) {
     console.log("地图服务未初始化，开始初始化...");
     await initAMap();
-    // 等待一小段时间确保插件加载完成
-    await new Promise((resolve) => setTimeout(resolve, 500));
+await new Promise((resolve) => setTimeout(resolve, 500));
   }
 
   if (!placeSearch) {
@@ -793,31 +734,21 @@ const searchPlaces = async () => {
     }
   });
 };
-
-// 选择地点
 const selectPlace = (place: any) => {
   selectedPlace.value = place;
-
-  // 自动填充表单
-  addForm.value.spotName = place.name || addForm.value.spotName;
+addForm.value.spotName = place.name || addForm.value.spotName;
   addForm.value.spotLocation = `${place.location?.lng},${place.location?.lat}`;
-
-  // 如果有地址信息，填充到景点介绍
-  if (place.address) {
+if (place.address) {
     addForm.value.spotDescription = place.address;
   }
-
-  // 如果有类型信息，转换为标签
-  if (place.type) {
+if (place.type) {
     const tags = place.type
       .split(/[;,]/)
       .map((t) => t.trim())
       .filter((t) => t);
     addForm.value.spotTagList = tags.slice(0, 5); // 最多 5 个标签
   }
-
-  // 在地图上标记位置
-  if (map && place.location) {
+if (map && place.location) {
     if (marker) {
       map.remove(marker);
     }
@@ -831,8 +762,6 @@ const selectPlace = (place: any) => {
 
   ElMessage.success("已选择该地点，信息已自动填充到右侧表单");
 };
-
-// 初始化加载景点列表
 onMounted(() => {
   getSpotList();
 });

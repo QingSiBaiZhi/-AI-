@@ -6,10 +6,10 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.ObjectUtils;
 
 /**
+
  * 文件上传业务类型枚举
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 public enum FileUploadBizEnum {
 
@@ -25,20 +25,24 @@ public enum FileUploadBizEnum {
     }
 
     /**
+
      * 获取值列表
      *
      * @return
-     */
+     
+ */
     public static List<String> getValues() {
         return Arrays.stream(values()).map(item -> item.value).collect(Collectors.toList());
     }
 
     /**
+
      * 根据 value 获取枚举
      *
      * @param value
      * @return
-     */
+     
+ */
     public static FileUploadBizEnum getEnumByValue(String value) {
         if (ObjectUtils.isEmpty(value)) {
             return null;

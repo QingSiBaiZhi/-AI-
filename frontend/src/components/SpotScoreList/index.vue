@@ -1,21 +1,21 @@
 <template>
   <div class="score-list-container">
-    <!-- 列表头部 -->
+    
     <div class="list-header">
       <h3>用户评分列表</h3>
       <span>共 {{ total }} 条评价</span>
     </div>
 
-    <!-- 评分列表 -->
+    
     <div v-loading="loading">
-      <!-- 无数据提示 -->
+      
       <div v-if="listData.length === 0" class="empty-tips">
         <el-empty description="暂无评分记录" />
       </div>
 
-      <!-- 评分项 -->
+      
       <div v-for="item in listData" :key="item.id" class="score-item">
-        <!-- 用户信息 -->
+        
         <div class="user-info">
           <el-avatar
             :src="
@@ -38,14 +38,14 @@
           </div>
         </div>
 
-        <!-- 评分时间 -->
+        
         <div class="score-time">
           {{ formatTime(item.createTime) }}
         </div>
       </div>
     </div>
 
-    <!-- 分页器 -->
+    
     <el-pagination
       v-if="total > 0"
       class="pagination"
@@ -69,22 +69,14 @@ import eventBus from "@/utils/eventBus";
 
 const route = useRoute();
 const spotId = route.params.id as string;
-
-// 分页参数
 const pageSize = ref(10);
 const currentPage = ref(1);
 const total = ref(0);
-
-// 列表数据
 const listData = ref([]);
 const loading = ref(false);
-
-// 时间格式化
 const formatTime = (time?: string) => {
   return time ? dayjs(time).format("YYYY-MM-DD HH:mm") : "未知时间";
 };
-
-// 获取评分列表
 const fetchScoreList = async () => {
   try {
     loading.value = true;
@@ -92,8 +84,7 @@ const fetchScoreList = async () => {
       spotId: spotId,
       current: currentPage.value,
       pageSize: pageSize.value,
-      // 按时间倒序
-      sortField: "createTime",
+sortField: "createTime",
       sortOrder: "desc"
     });
 
@@ -109,14 +100,10 @@ const fetchScoreList = async () => {
     loading.value = false;
   }
 };
-
-// 分页切换处理
 const handlePageChange = (newPage: number) => {
   currentPage.value = newPage;
   fetchScoreList();
 };
-
-// 组件挂载时加载数据
 onMounted(() => {
   fetchScoreList(); // 初始加载数据
   eventBus.on("refresh-score-list", fetchScoreList); // 监听事件

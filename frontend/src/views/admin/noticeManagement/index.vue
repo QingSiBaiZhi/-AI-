@@ -1,7 +1,7 @@
 <template>
   <div class="search_container">
     <el-card shadow="always">
-      <!-- 搜索内容和导出区域 -->
+      
       <el-row style="margin-bottom: 20px">
         <el-col :span="4">
           <el-button type="primary" @click="showAddDialog()" :icon="Promotion">
@@ -9,7 +9,7 @@
           </el-button>
         </el-col>
       </el-row>
-      <!-- 表格区域 -->
+      
       <el-table
         :data="tableData"
         border
@@ -22,7 +22,17 @@
       >
         <el-table-column prop="id" label="编号"></el-table-column>
         <el-table-column prop="noticeTitle" label="标题"></el-table-column>
-        <el-table-column prop="noticeContent" label="公告"></el-table-column>
+        <el-table-column prop="noticeContent" label="公告">
+          <template #default="{ row }">
+            <el-tooltip
+              :content="row.noticeContent || '-'"
+              placement="top"
+              popper-class="multiline-table-tooltip"
+            >
+              <div class="multiline-table-cell">{{ row.noticeContent || "-" }}</div>
+            </el-tooltip>
+          </template>
+        </el-table-column>
         <el-table-column prop="createTime" label="发布日期"></el-table-column>
         <el-table-column label="操作">
           <template #default="{ row }">
@@ -41,7 +51,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <!-- 分页查询区域 -->
+      
       <el-pagination
         style="margin-top: 20px"
         @size-change="handleSizeChange"
@@ -52,7 +62,7 @@
         layout="total, sizes, prev, pager, next, jumper"
         :total="pagination.total"
       />
-      <!-- 修改公告的对话框 -->
+      
       <el-dialog
         title="修改公告"
         v-model="editDialogVisible"
@@ -86,7 +96,7 @@
           </slot>
         </span>
       </el-dialog>
-      <!-- 添加公告的对话框 -->
+      
       <el-dialog
         title="添加公告"
         v-model="addDialogVisible"
@@ -188,8 +198,6 @@ const addFormRules = {
     { required: true, message: "请输入公告内容", trigger: "blur" }
   ]
 };
-
-// 获取公告列表
 const getNoticeList = async () => {
   loading.value = true;
   try {
@@ -214,8 +222,6 @@ const getNoticeList = async () => {
     loading.value = false;
   }
 };
-
-// 显示修改公告的对话框
 const showEditDialog = async (id: number) => {
   loading.value = true;
   try {
@@ -238,15 +244,11 @@ const showEditDialog = async (id: number) => {
     loading.value = false;
   }
 };
-
-// 关闭修改对话框
 const resetEditField = (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   editDialogVisible.value = false;
   formEl.resetFields();
 };
-
-// 修改公告
 const editNoticeById = async () => {
   try {
     const res = await updateNoticeUsingPost({
@@ -274,8 +276,6 @@ const editNoticeById = async () => {
     ElMessage.error("修改公告失败");
   }
 };
-
-// 删除公告
 const deleteNotice = async (row) => {
   try {
     const res = await deleteNoticeUsingPost({
@@ -291,17 +291,12 @@ const deleteNotice = async (row) => {
     ElMessage.error("删除失败，" + error.message);
   }
 };
-// 显示添加公告的对话框
 const showAddDialog = () => {
   addDialogVisible.value = true;
 };
-
-// 关闭添加对话框
 const addDialogClosed = () => {
   addForm.value = { noticeTitle: "", noticeContent: "", noticeAdminId: 0 };
 };
-
-// 添加公告
 const addNotice = async () => {
   try {
     addForm.value.noticeAdminId = parseInt(GET_ID() as string);
@@ -322,8 +317,6 @@ const addNotice = async () => {
     ElMessage.error("添加公告失败");
   }
 };
-
-// 分页变化
 const handleSizeChange = (val) => {
   pagination.value.pageSize = val;
   getNoticeList();
@@ -339,7 +332,6 @@ const cancelEvent = () => {
     message: "取消删除成功"
   });
 };
-// 页面挂载时初始化
 onMounted(() => {
   getNoticeList();
 });

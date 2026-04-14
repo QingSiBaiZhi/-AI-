@@ -1,47 +1,52 @@
 package com.xiaobaitiao.springbootinit.model.dto.spotRoute;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableLogic;
-import com.fasterxml.jackson.annotation.JsonFormat;
-
 import java.io.Serializable;
-import java.util.Date;
 import java.util.List;
 
 /**
- * 创建景点路线表请求
- *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+
+ * add spot route request
+ 
  */
 public class SpotRouteAddRequest implements Serializable {
 
-
     /**
-     * adminId
-     */
+
+     * creator id
+     
+ */
     private Long adminId;
 
     /**
-     * 景点 id（字符串数组，用逗号分割，顺序从前往后)
-     */
+
+     * spot ids
+     
+ */
     private List<String> spotIdList;
 
     /**
-     * 路线封面图
-     */
+
+     * route cover url
+     
+ */
     private String spotRouteAvatar;
 
     /**
-     * 路线描述
-     */
+
+     * route name
+     
+ */
+    private String spotRouteName;
+
+    /**
+
+     * route description
+     
+ */
     private String spotRouteDescription;
 
     private static final long serialVersionUID = 1L;
 
-    // Getter and Setter methods
     public Long getAdminId() {
         return adminId;
     }
@@ -64,6 +69,14 @@ public class SpotRouteAddRequest implements Serializable {
 
     public void setSpotRouteAvatar(String spotRouteAvatar) {
         this.spotRouteAvatar = spotRouteAvatar;
+    }
+
+    public String getSpotRouteName() {
+        return spotRouteName;
+    }
+
+    public void setSpotRouteName(String spotRouteName) {
+        this.spotRouteName = spotRouteName;
     }
 
     public String getSpotRouteDescription() {

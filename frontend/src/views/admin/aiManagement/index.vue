@@ -1,6 +1,6 @@
 <template>
   <div class="ai-message-admin">
-    <!-- 查询区域 -->
+    
     <el-card style="margin-bottom: 10px">
       <el-row :gutter="10">
         <el-col :span="6">
@@ -39,7 +39,7 @@
       </el-row>
     </el-card>
 
-    <!-- AI 消息列表表格 -->
+    
     <el-card>
       <el-table :data="aiMessageList" style="width: 100%" :loading="loading">
         <el-table-column
@@ -78,7 +78,7 @@
         </el-table-column>
       </el-table>
 
-      <!-- 分页 -->
+      
       <el-pagination
         style="margin-top: 20px"
         background
@@ -92,7 +92,7 @@
       />
     </el-card>
 
-    <!-- 修改 AI 消息的对话框 -->
+    
     <el-dialog
       title="修改 AI 消息"
       v-model="editDialogVisible"
@@ -119,7 +119,7 @@
       </span>
     </el-dialog>
 
-    <!-- 添加 AI 消息的对话框 -->
+    
     <el-dialog
       title="添加 AI 消息"
       v-model="addDialogVisible"
@@ -168,48 +168,32 @@ import {
   listUserAiMessageVoByPageUsingPost,
   updateUserAiMessageUsingPost
 } from "@/api/userAiMessageController";
-
-// 查询参数
 const queryParams = ref({
   userId: "",
   userInputText: "",
   aiGenerateText: ""
 });
-
-// AI 消息列表
 const aiMessageList = ref([]);
 const loading = ref<boolean>(false);
-
-// 分页配置
 const paginationConfig = ref({
   pageSize: 10,
   total: 0,
   current: 1
 });
-
-// 对话框状态
 const editDialogVisible = ref(false);
 const addDialogVisible = ref(false);
-
-// 表单引用
 const editFormRef = ref<FormInstance>();
 const addFormRef = ref<FormInstance>();
-
-// 编辑表单数据
 const editForm = ref({
   id: 0,
   userInputText: "",
   aiGenerateText: ""
 });
-
-// 添加表单数据
 const addForm = ref({
   userId: "",
   userInputText: "",
   aiGenerateText: ""
 });
-
-// 获取 AI 消息列表
 const getAiMessageList = async () => {
   loading.value = true;
   try {
@@ -230,8 +214,6 @@ const getAiMessageList = async () => {
     loading.value = false;
   }
 };
-
-// 重置查询条件
 const resetQuery = () => {
   queryParams.value = {
     userId: "",
@@ -240,8 +222,6 @@ const resetQuery = () => {
   };
   getAiMessageList();
 };
-
-// 修改 AI 消息
 const editAiMessage = async () => {
   try {
     const res = await updateUserAiMessageUsingPost(editForm.value);
@@ -256,8 +236,6 @@ const editAiMessage = async () => {
     ElMessage.error("修改 AI 消息失败");
   }
 };
-
-// 添加 AI 消息
 const addAiMessage = async () => {
   try {
     const res = await addUserAiMessageUsingPost(addForm.value);
@@ -272,8 +250,6 @@ const addAiMessage = async () => {
     ElMessage.error("添加 AI 消息失败");
   }
 };
-
-// 删除 AI 消息
 const deleteAiMessage = async (row) => {
   try {
     const res = await deleteUserAiMessageUsingPost({ id: row.id });
@@ -287,20 +263,14 @@ const deleteAiMessage = async (row) => {
     ElMessage.error("删除 AI 消息失败");
   }
 };
-
-// 关闭添加对话框
 const addDialogClosed = () => {
   addForm.value = { userId: "", userInputText: "", aiGenerateText: "" };
 };
-
-// 关闭修改对话框
 const resetEditField = (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   editDialogVisible.value = false;
   formEl.resetFields();
 };
-
-// 分页处理
 const handleSizeChange = (size: number) => {
   paginationConfig.value.pageSize = size;
   getAiMessageList();
@@ -310,13 +280,9 @@ const handleCurrentChange = (page: number) => {
   paginationConfig.value.current = page;
   getAiMessageList();
 };
-
-// 取消删除
 const cancelEvent = () => {
   ElMessage.success("取消删除成功");
 };
-
-// 初始化加载 AI 消息列表
 onMounted(() => {
   getAiMessageList();
 });

@@ -1,33 +1,31 @@
 <template>
   <div class="spot-route-admin">
-    <!-- 查询区域 -->
     <el-card style="margin-bottom: 10px">
-      <el-row :gutter="10">
+      <el-row :gutter="12">
+        <el-col :span="6">
+          <el-form-item label="路线名字">
+            <el-input
+              v-model="queryParams.spotRouteName"
+              placeholder="请输入路线名字"
+              clearable
+            />
+          </el-form-item>
+        </el-col>
         <el-col :span="6">
           <el-form-item label="路线描述">
             <el-input
-              id="spotRouteQueryDescription"
               v-model="queryParams.spotRouteDescription"
               placeholder="请输入路线描述"
+              clearable
             />
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="管理员编号">
+          <el-form-item label="发布者编号">
             <el-input
-              id="spotRouteQueryAdminId"
               v-model="queryParams.adminId"
-              placeholder="请输入管理员编号"
-            />
-          </el-form-item>
-        </el-col>
-        <el-col :span="6">
-          <el-form-item label="景点编号列表">
-            <el-input-tag
-              id="spotRouteQuerySpotIds"
-              v-model="queryParams.spotIdList"
-              placeholder="请输入标签"
-              :max="5"
+              placeholder="请输入发布者编号"
+              clearable
             />
           </el-form-item>
         </el-col>
@@ -35,55 +33,54 @@
           <el-form-item>
             <el-button @click="resetQuery">重置</el-button>
             <el-button type="primary" @click="getSpotRouteList">查询</el-button>
-            <el-button type="primary" @click="showAddDialog" :icon="Promotion">
-              添加新路线
+            <el-button type="primary" :icon="Promotion" @click="showAddDialog">
+              创建路线
             </el-button>
           </el-form-item>
         </el-col>
       </el-row>
     </el-card>
 
-    <!-- 景点路线列表表格 -->
     <el-card>
-      <el-table :data="spotRouteList" style="width: 100%" :loading="loading">
-        <el-table-column prop="id" label="路线编号" />
-        <el-table-column prop="spotRouteDescription" label="路线描述" />
-        <el-table-column
-          prop="spotIdList"
-          label="景点编号列表"
-          width="200px"
-          show-overflow-tooltip
-        >
+      <el-table :data="spotRouteList" :loading="loading" style="width: 100%">
+        <el-table-column prop="id" label="路线编号" width="150" />
+        <el-table-column prop="spotRouteName" label="路线名字" min-width="180" />
+        <el-table-column prop="spotRouteDescription" label="路线描述" min-width="240">
+          <template #default="{ row }">
+            <el-tooltip
+              :content="row.spotRouteDescription || '-'"
+              placement="top"
+              popper-class="multiline-table-tooltip"
+            >
+              <div class="multiline-table-cell">{{ row.spotRouteDescription || "-" }}</div>
+            </el-tooltip>
+          </template>
+        </el-table-column>
+        <el-table-column prop="spotIdList" label="景点列表" min-width="220" show-overflow-tooltip>
           <template #default="{ row }">
             <el-tag
-              v-for="tag in row.spotIdList"
-              :key="tag"
-              style="margin-right: 5px"
+              v-for="spotId in row.spotIdList || []"
+              :key="spotId"
+              style="margin-right: 6px; margin-bottom: 4px"
             >
-              {{ tag }}
+              {{ spotId }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="spotRouteAvatar" label="路线封面图">
-          <template #default="scope">
-            <img
-              :src="scope.row.spotRouteAvatar"
-              style="width: 36px; height: 36px"
-            />
+        <el-table-column prop="spotRouteAvatar" label="封面" width="100">
+          <template #default="{ row }">
+            <img :src="row.spotRouteAvatar" alt="cover" class="route-avatar" />
           </template>
         </el-table-column>
-        <el-table-column prop="adminId" label="管理员编号" />
-        <el-table-column prop="createTime" label="创建时间" />
-        <el-table-column prop="updateTime" label="更新时间" />
-        <el-table-column label="操作" width="200px">
+        <el-table-column prop="adminId" label="发布者" width="120" />
+        <el-table-column prop="createTime" label="创建时间" width="180" />
+        <el-table-column prop="updateTime" label="更新时间" width="180" />
+        <el-table-column label="操作" width="180" fixed="right">
           <template #default="{ row }">
-            <el-button type="primary" @click="showEditDialog(row.id)"
-              >修改
-            </el-button>
+            <el-button type="primary" @click="showEditDialog(row.id)">编辑</el-button>
             <el-popconfirm
-              title="你确定要删除该路线吗？"
+              title="确认删除该路线吗？"
               @confirm="deleteSpotRoute(row)"
-              @cancel="cancelEvent"
             >
               <template #reference>
                 <el-button type="danger">删除</el-button>
@@ -93,12 +90,11 @@
         </el-table-column>
       </el-table>
 
-      <!-- 分页 -->
       <el-pagination
         style="margin-top: 20px"
         background
         layout="total, sizes, prev, pager, next, jumper"
-        :page-sizes="[5, 10, 15, 20]"
+        :page-sizes="[5, 10, 20]"
         :current-page="paginationConfig.current"
         :total="paginationConfig.total"
         :page-size="paginationConfig.pageSize"
@@ -107,97 +103,121 @@
       />
     </el-card>
 
-    <!-- 修改路线的对话框 -->
     <el-dialog
-      title="修改路线"
       v-model="editDialogVisible"
-      width="50%"
-      @close="resetEditField(editFormRef)"
+      title="编辑路线"
+      width="60%"
+      @close="resetEditField"
     >
-      <el-form :model="editForm" ref="editFormRef" label-width="100px">
+      <el-form
+        ref="editFormRef"
+        :model="editForm"
+        :rules="formRules"
+        label-width="100px"
+      >
+        <el-form-item label="路线名字" prop="spotRouteName">
+          <el-input v-model="editForm.spotRouteName" maxlength="128" show-word-limit />
+        </el-form-item>
         <el-form-item label="路线描述" prop="spotRouteDescription">
           <el-input
-            id="spotRouteEditDescription"
             v-model="editForm.spotRouteDescription"
+            type="textarea"
+            :rows="3"
+            maxlength="400"
+            show-word-limit
           />
         </el-form-item>
-        <el-form-item label="景点编号列表" prop="spotIds">
-          <el-input-tag
-            id="spotRouteEditSpotIds"
+        <el-form-item label="封面链接" prop="spotRouteAvatar">
+          <el-input v-model="editForm.spotRouteAvatar" />
+        </el-form-item>
+        <el-form-item label="景点多选" prop="spotIdList">
+          <el-select
             v-model="editForm.spotIdList"
-            placeholder="请输入景点编号"
-            :max="5"
-          />
-        </el-form-item>
-        <el-form-item label="路线封面图" prop="spotRouteAvatar">
-          <el-input
-            id="spotRouteEditAvatar"
-            v-model="editForm.spotRouteAvatar"
-            placeholder="请输入一个 HTTP 链接的图片"
-          />
+            multiple
+            filterable
+            clearable
+            remote
+            reserve-keyword
+            :remote-method="handleSpotSearch"
+            :loading="spotLoading"
+            placeholder="输入景点名称后选择"
+          >
+            <el-option
+              v-for="spot in spotOptions"
+              :key="spot.id"
+              :label="spot.spotName || `景点 ${spot.id}`"
+              :value="String(spot.id)"
+            />
+          </el-select>
         </el-form-item>
       </el-form>
-      <span class="dialog-footer">
-        <slot name="footer">
-          <el-button @click="resetEditField(editFormRef)">取消</el-button>
-          <el-button type="primary" @click="editSpotRoute">确定</el-button>
-        </slot>
-      </span>
+      <template #footer>
+        <el-button @click="resetEditField">取消</el-button>
+        <el-button type="primary" @click="editSpotRoute">保存</el-button>
+      </template>
     </el-dialog>
 
-    <!-- 添加路线的对话框 -->
     <el-dialog
-      title="添加路线"
       v-model="addDialogVisible"
-      width="50%"
-      @close="addDialogClosed"
+      title="创建路线"
+      width="60%"
+      @close="resetAddField"
     >
-      <el-form :model="addForm" ref="addFormRef" label-width="100px">
+      <el-form
+        ref="addFormRef"
+        :model="addForm"
+        :rules="formRules"
+        label-width="100px"
+      >
+        <el-form-item label="路线名字" prop="spotRouteName">
+          <el-input v-model="addForm.spotRouteName" maxlength="128" show-word-limit />
+        </el-form-item>
         <el-form-item label="路线描述" prop="spotRouteDescription">
           <el-input
-            id="spotRouteAddDescription"
             v-model="addForm.spotRouteDescription"
+            type="textarea"
+            :rows="3"
+            maxlength="400"
+            show-word-limit
           />
         </el-form-item>
-        <el-form-item label="景点编号列表" prop="spotIds">
-          <el-input-tag
-            id="spotRouteAddSpotIds"
+        <el-form-item label="封面链接" prop="spotRouteAvatar">
+          <el-input v-model="addForm.spotRouteAvatar" />
+        </el-form-item>
+        <el-form-item label="景点多选" prop="spotIdList">
+          <el-select
             v-model="addForm.spotIdList"
-            placeholder="请输入景点编号"
-            :max="5"
-          />
-        </el-form-item>
-        <el-form-item label="路线封面图" prop="spotRouteAvatar">
-          <el-input
-            id="spotRouteAddAvatar"
-            v-model="addForm.spotRouteAvatar"
-            placeholder="请输入一个 HTTP 链接的图片"
-          />
+            multiple
+            filterable
+            clearable
+            remote
+            reserve-keyword
+            :remote-method="handleSpotSearch"
+            :loading="spotLoading"
+            placeholder="输入景点名称后选择"
+          >
+            <el-option
+              v-for="spot in spotOptions"
+              :key="spot.id"
+              :label="spot.spotName || `景点 ${spot.id}`"
+              :value="String(spot.id)"
+            />
+          </el-select>
         </el-form-item>
       </el-form>
-      <span class="dialog-footer" style="margin-left: 100px">
-        <slot name="footer">
-          <el-button @click="addDialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="addSpotRoute">添加</el-button>
-        </slot>
-      </span>
+      <template #footer>
+        <el-button @click="resetAddField">取消</el-button>
+        <el-button type="primary" @click="addSpotRoute">创建</el-button>
+      </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import {
-  ElButton,
-  ElDialog,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElMessage,
-  ElTag,
-  FormInstance
-} from "element-plus";
+import { ElMessage, type FormInstance, type FormRules } from "element-plus";
 import { Promotion } from "@element-plus/icons-vue";
+import { listSpotVoByPageUsingPost } from "@/api/spotController";
 import {
   addSpotRouteUsingPost,
   deleteSpotRouteUsingPost,
@@ -206,61 +226,125 @@ import {
   updateSpotRouteUsingPost
 } from "@/api/spotRouteController";
 
-// 查询参数
 const queryParams = ref({
+  spotRouteName: "",
   spotRouteDescription: "",
-  adminId: "",
-  spotIdList: []
+  adminId: ""
 });
 
-// 景点路线列表
-const spotRouteList = ref([]);
-const loading = ref<boolean>(false);
+const spotRouteList = ref<any[]>([]);
+const loading = ref(false);
+const spotOptions = ref<any[]>([]);
+const spotLoading = ref(false);
 
-// 分页配置
 const paginationConfig = ref({
   pageSize: 10,
   total: 0,
   current: 1
 });
 
-// 对话框状态
+const createEmptyForm = () => ({
+  id: 0,
+  spotRouteName: "",
+  spotRouteDescription: "",
+  spotRouteAvatar: "",
+  spotIdList: [] as string[]
+});
+
 const editDialogVisible = ref(false);
 const addDialogVisible = ref(false);
-
-// 表单引用
 const editFormRef = ref<FormInstance>();
 const addFormRef = ref<FormInstance>();
+const editForm = ref(createEmptyForm());
+const addForm = ref(createEmptyForm());
 
-// 编辑表单数据
-const editForm = ref({
-  id: 0,
-  spotRouteDescription: "",
-  spotIdList: [],
-  spotRouteAvatar: ""
-});
+const formRules: FormRules = {
+  spotRouteName: [{ required: true, message: "请输入路线名字", trigger: "blur" }],
+  spotRouteDescription: [
+    { required: true, message: "请输入路线描述", trigger: "blur" }
+  ],
+  spotRouteAvatar: [
+    { required: true, message: "请输入封面链接", trigger: "blur" },
+    {
+      validator: (_rule, value) => {
+        const url = String(value || "").trim();
+        if (!url) {
+          return Promise.reject(new Error("请输入封面链接"));
+        }
+        if (!/^https?:\/\/.+/i.test(url)) {
+          return Promise.reject(
+            new Error("封面链接需以 http:// 或 https:// 开头")
+          );
+        }
+        return Promise.resolve();
+      },
+      trigger: "blur"
+    }
+  ],
+  spotIdList: [
+    {
+      type: "array",
+      required: true,
+      min: 1,
+      message: "请至少选择一个景点",
+      trigger: "change"
+    }
+  ]
+};
 
-// 添加表单数据
-const addForm = ref({
-  spotRouteDescription: "",
-  spotIdList: [],
-  spotRouteAvatar: ""
-});
+const fetchSpotOptions = async (keyword = "") => {
+  spotLoading.value = true;
+  try {
+    const res = await listSpotVoByPageUsingPost({
+      current: 1,
+      pageSize: 50,
+      spotName: keyword || undefined,
+      sortField: "createTime",
+      sortOrder: "descend"
+    });
+    if (res.code !== 200) {
+      ElMessage.error(res.message || "获取景点列表失败");
+      return;
+    }
+    spotOptions.value = res.data?.records || [];
+  } catch (error) {
+    ElMessage.error("获取景点列表失败");
+  } finally {
+    spotLoading.value = false;
+  }
+};
 
-// 获取景点路线列表
+const handleSpotSearch = (keyword: string) => {
+  fetchSpotOptions(keyword.trim());
+};
+
+const mergeSelectedSpotOptions = (spotIdList: string[] = [], spotNameList: string[] = []) => {
+  spotIdList.forEach((spotId, index) => {
+    if (spotOptions.value.some((item) => String(item.id) === String(spotId))) {
+      return;
+    }
+    spotOptions.value.push({
+      id: String(spotId),
+      spotName: spotNameList[index] || `景点 ${spotId}`
+    });
+  });
+};
+
 const getSpotRouteList = async () => {
   loading.value = true;
   try {
     const res = await listSpotRouteVoByPageUsingPost({
       ...queryParams.value,
       current: paginationConfig.value.current,
-      pageSize: paginationConfig.value.pageSize
+      pageSize: paginationConfig.value.pageSize,
+      sortField: "createTime",
+      sortOrder: "descend"
     });
     if (res.code === 200) {
-      spotRouteList.value = res.data.records;
-      paginationConfig.value.total = Number(res.data.total) ?? 0;
+      spotRouteList.value = res.data?.records || [];
+      paginationConfig.value.total = Number(res.data?.total) || 0;
     } else {
-      ElMessage.error("获取景点路线列表失败");
+      ElMessage.error(res.message || "获取景点路线列表失败");
     }
   } catch (error) {
     ElMessage.error("获取景点路线列表失败");
@@ -269,27 +353,36 @@ const getSpotRouteList = async () => {
   }
 };
 
-// 重置查询条件
 const resetQuery = () => {
   queryParams.value = {
+    spotRouteName: "",
     spotRouteDescription: "",
-    adminId: "",
-    spotIds: ""
+    adminId: ""
   };
+  paginationConfig.value.current = 1;
   getSpotRouteList();
 };
 
-// 显示修改对话框
 const showEditDialog = async (id: number) => {
   loading.value = true;
   try {
     const res = await getSpotRouteVoByIdUsingGet({ id });
-    if (res.code === 200) {
-      editForm.value = res.data;
-      editDialogVisible.value = true;
-    } else {
-      ElMessage.error("获取路线信息失败");
+    if (res.code !== 200 || !res.data) {
+      ElMessage.error(res.message || "获取路线信息失败");
+      return;
     }
+    editForm.value = {
+      id: Number(res.data.id || 0),
+      spotRouteName: res.data.spotRouteName || "",
+      spotRouteDescription: res.data.spotRouteDescription || "",
+      spotRouteAvatar: res.data.spotRouteAvatar || "",
+      spotIdList: (res.data.spotIdList || []).map((item) => String(item))
+    };
+    mergeSelectedSpotOptions(
+      editForm.value.spotIdList,
+      (res.data.spotNameList || []).map((item) => String(item))
+    );
+    editDialogVisible.value = true;
   } catch (error) {
     ElMessage.error("获取路线信息失败");
   } finally {
@@ -297,72 +390,95 @@ const showEditDialog = async (id: number) => {
   }
 };
 
-// 修改景点路线
 const editSpotRoute = async () => {
+  if (!editFormRef.value) {
+    return;
+  }
   try {
-    const res = await updateSpotRouteUsingPost(editForm.value);
+    await editFormRef.value.validate();
+  } catch (error) {
+    return;
+  }
+  try {
+    const payload = {
+      id: editForm.value.id,
+      spotRouteName: editForm.value.spotRouteName.trim(),
+      spotRouteDescription: editForm.value.spotRouteDescription.trim(),
+      spotRouteAvatar: editForm.value.spotRouteAvatar.trim(),
+      spotIdList: editForm.value.spotIdList.map((id) => String(id))
+    };
+    const res = await updateSpotRouteUsingPost(payload);
     if (res.code === 200) {
       ElMessage.success("修改路线成功");
       editDialogVisible.value = false;
       await getSpotRouteList();
     } else {
-      ElMessage.error("修改路线失败");
+      ElMessage.error(res.message || "修改路线失败");
     }
   } catch (error) {
     ElMessage.error("修改路线失败");
   }
 };
 
-// 添加景点路线
 const addSpotRoute = async () => {
+  if (!addFormRef.value) {
+    return;
+  }
   try {
-    const res = await addSpotRouteUsingPost(addForm.value);
+    await addFormRef.value.validate();
+  } catch (error) {
+    return;
+  }
+  try {
+    const payload = {
+      spotRouteName: addForm.value.spotRouteName.trim(),
+      spotRouteDescription: addForm.value.spotRouteDescription.trim(),
+      spotRouteAvatar: addForm.value.spotRouteAvatar.trim(),
+      spotIdList: addForm.value.spotIdList.map((id) => String(id))
+    };
+    const res = await addSpotRouteUsingPost(payload);
     if (res.code === 200) {
-      ElMessage.success("添加路线成功");
+      ElMessage.success("创建路线成功");
       addDialogVisible.value = false;
+      paginationConfig.value.current = 1;
       await getSpotRouteList();
     } else {
-      ElMessage.error("添加路线失败");
+      ElMessage.error(res.message || "创建路线失败");
     }
   } catch (error) {
-    ElMessage.error("添加路线失败");
+    ElMessage.error("创建路线失败");
   }
 };
 
-// 删除景点路线
-const deleteSpotRoute = async (row) => {
+const deleteSpotRoute = async (row: any) => {
   try {
     const res = await deleteSpotRouteUsingPost({ id: row.id });
     if (res.code === 200) {
       ElMessage.success("删除路线成功");
       await getSpotRouteList();
     } else {
-      ElMessage.error("删除路线失败");
+      ElMessage.error(res.message || "删除路线失败");
     }
   } catch (error) {
     ElMessage.error("删除路线失败");
   }
 };
 
-// 关闭添加对话框
-const addDialogClosed = () => {
-  addForm.value = {
-    spotRouteDescription: "",
-    spotIds: "",
-    spotRouteAvatar: ""
-  };
-};
-
-// 关闭修改对话框
-const resetEditField = (formEl: FormInstance | undefined) => {
-  if (!formEl) return;
+const resetEditField = () => {
   editDialogVisible.value = false;
-  formEl.resetFields();
+  editForm.value = createEmptyForm();
+  editFormRef.value?.clearValidate();
 };
 
-// 分页处理
+const resetAddField = () => {
+  addDialogVisible.value = false;
+  addForm.value = createEmptyForm();
+  addFormRef.value?.clearValidate();
+};
+
 const handleSizeChange = (size: number) => {
   paginationConfig.value.pageSize = size;
+  paginationConfig.value.current = 1;
   getSpotRouteList();
 };
 
@@ -371,24 +487,28 @@ const handleCurrentChange = (page: number) => {
   getSpotRouteList();
 };
 
-// 取消删除
-const cancelEvent = () => {
-  ElMessage.success("取消删除成功");
-};
-
-// 显示添加对话框
-const showAddDialog = () => {
+const showAddDialog = async () => {
   addDialogVisible.value = true;
+  if (spotOptions.value.length === 0) {
+    await fetchSpotOptions();
+  }
 };
 
-// 初始化加载景点路线列表
-onMounted(() => {
-  getSpotRouteList();
+onMounted(async () => {
+  await fetchSpotOptions();
+  await getSpotRouteList();
 });
 </script>
 
 <style scoped>
 .spot-route-admin {
   padding: 20px;
+}
+
+.route-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  object-fit: cover;
 }
 </style>

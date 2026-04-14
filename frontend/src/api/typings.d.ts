@@ -1226,6 +1226,7 @@ declare namespace API {
     isDelete?: number;
     spotIds?: string;
     spotRouteAvatar?: string;
+    spotRouteName?: string;
     spotRouteDescription?: string;
     updateTime?: string;
   };
@@ -1234,6 +1235,7 @@ declare namespace API {
     adminId?: number;
     spotIdList?: string[];
     spotRouteAvatar?: string;
+    spotRouteName?: string;
     spotRouteDescription?: string;
   };
 
@@ -1246,6 +1248,7 @@ declare namespace API {
     sortOrder?: string;
     spotIdList?: string[];
     spotRouteAvatar?: string;
+    spotRouteName?: string;
     spotRouteDescription?: string;
   };
 
@@ -1254,6 +1257,7 @@ declare namespace API {
     id?: number;
     spotIdList?: string[];
     spotRouteAvatar?: string;
+    spotRouteName?: string;
     spotRouteDescription?: string;
   };
 
@@ -1266,6 +1270,7 @@ declare namespace API {
     spotIdList?: string[];
     spotNameList?: string[];
     spotRouteAvatar?: string;
+    spotRouteName?: string;
     spotRouteDescription?: string;
     updateTime?: string;
   };
@@ -1382,6 +1387,7 @@ declare namespace API {
 
   type UserAiMessage = {
     aiGenerateText?: string;
+    conversationId?: string;
     createTime?: string;
     id?: number;
     isDelete?: number;
@@ -1392,6 +1398,7 @@ declare namespace API {
 
   type UserAiMessageAddRequest = {
     aiGenerateText?: string;
+    conversationId?: string;
     userId?: number;
     userInputText?: string;
   };
@@ -1407,6 +1414,7 @@ declare namespace API {
 
   type UserAiMessageQueryRequest = {
     aiGenerateText?: string;
+    conversationId?: string;
     createTime?: string;
     current?: number;
     id?: number;
@@ -1429,6 +1437,7 @@ declare namespace API {
 
   type UserAiMessageVO = {
     aiGenerateText?: string;
+    conversationId?: string;
     createTime?: string;
     id?: number;
     updateTime?: string;

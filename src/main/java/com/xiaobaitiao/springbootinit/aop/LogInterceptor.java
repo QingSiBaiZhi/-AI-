@@ -15,11 +15,11 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
+
  * 请求响应日志 AOP
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
- **/
+ *
+ */
 @Aspect
 @Component
 public class LogInterceptor {
@@ -27,8 +27,10 @@ public class LogInterceptor {
     private static final Logger log = LoggerFactory.getLogger(LogInterceptor.class);
 
     /**
+
      * 执行拦截
-     */
+     
+ */
     @Around("execution(* com.xiaobaitiao.springbootinit.controller.*.*(..))")
     public Object doInterceptor(ProceedingJoinPoint point) throws Throwable {
         // 计时

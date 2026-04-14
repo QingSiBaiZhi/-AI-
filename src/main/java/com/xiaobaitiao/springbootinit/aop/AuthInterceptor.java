@@ -18,10 +18,10 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 /**
+
  * 权限校验 AOP
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Aspect
 @Component
@@ -31,12 +31,14 @@ public class AuthInterceptor {
     private UserService userService;
 
     /**
+
      * 执行拦截
      *
      * @param joinPoint
      * @param authCheck
      * @return
-     */
+     
+ */
     @Around("@annotation(authCheck)")
     public Object doInterceptor(ProceedingJoinPoint joinPoint, AuthCheck authCheck) throws Throwable {
         String mustRole = authCheck.mustRole();

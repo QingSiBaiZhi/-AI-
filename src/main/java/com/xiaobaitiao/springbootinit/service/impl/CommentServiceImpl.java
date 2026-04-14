@@ -31,8 +31,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
+
  * 帖子评论服务实现
  *
+ 
  */
 @Service
 @Slf4j
@@ -45,11 +47,13 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
     private PostService postService;
 
     /**
+
      * 校验数据
      *
      * @param comment
      * @param add     对创建的数据进行校验
-     */
+     
+ */
     @Override
     public void validComment(Comment comment, boolean add) {
         ThrowUtils.throwIf(comment == null, ErrorCode.PARAMS_ERROR);
@@ -77,11 +81,13 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
     }
 
     /**
+
      * 获取查询条件
      *
      * @param commentQueryRequest
      * @return
-     */
+     
+ */
     @Override
     public QueryWrapper<Comment> getQueryWrapper(CommentQueryRequest commentQueryRequest) {
         QueryWrapper<Comment> queryWrapper = new QueryWrapper<>();
@@ -108,18 +114,18 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
     }
 
     /**
+
      * 获取帖子评论封装
      *
      * @param comment
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public CommentVO getCommentVO(Comment comment, HttpServletRequest request) {
         // 对象转封装类
         CommentVO commentVO = CommentVO.objToVo(comment);
-
-        // region 可选
         // 1. 关联查询用户信息
         Long userId = comment.getUserId();
         User user = null;
@@ -129,18 +135,18 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
         UserVO userVO = userService.getUserVO(user);
         commentVO.setUser(userVO);
 
-        // endregion
-
         return commentVO;
     }
 
     /**
+
      * 分页获取帖子评论封装
      *
      * @param commentPage
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public Page<CommentVO> getCommentVOPage(Page<Comment> commentPage, HttpServletRequest request) {
         List<Comment> commentList = commentPage.getRecords();
@@ -154,7 +160,6 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
         }).collect(Collectors.toList());
 
         // todo 可以根据需要为封装对象补充值，不需要的内容可以删除
-        // region 可选
         // 1. 关联查询用户信息
         Set<Long> userIdSet = commentList.stream().map(Comment::getUserId).collect(Collectors.toSet());
         Map<Long, List<User>> userIdUserListMap = userService.listByIds(userIdSet).stream()
@@ -168,19 +173,20 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
             }
             commentVO.setUser(userService.getUserVO(user));
         });
-        // endregion
 
         commentVOPage.setRecords(commentVOList);
         return commentVOPage;
     }
 
     /**
+
      * 根据帖子Id获取评论
      *
      * @param postId
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public List<CommentVO> getCommentsByPostId(long postId, HttpServletRequest request) {
 //        1.参数校验

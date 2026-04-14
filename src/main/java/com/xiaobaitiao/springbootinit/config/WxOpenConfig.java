@@ -9,10 +9,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
+
  * 微信开放平台配置
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Configuration
 @ConfigurationProperties(prefix = "wx.open")
@@ -44,10 +44,12 @@ public class WxOpenConfig {
     }
 
     /**
+
      * 单例模式（不用 @Bean 是为了防止和公众号的 service 冲突）
      *
      * @return
-     */
+     
+ */
     public WxMpService getWxMpService() {
         if (wxMpService != null) {
             return wxMpService;

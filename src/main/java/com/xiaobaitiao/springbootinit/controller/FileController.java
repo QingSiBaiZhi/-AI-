@@ -27,7 +27,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
+
  * File upload controller.
+ 
  */
 @RestController
 @RequestMapping("/file")
@@ -42,8 +44,10 @@ public class FileController {
     private CosManager cosManager;
 
     /**
+
      * Upload file.
-     */
+     
+ */
     @PostMapping("/upload")
     public BaseResponse<String> uploadFile(@RequestPart("file") MultipartFile multipartFile,
             UploadFileRequest uploadFileRequest, HttpServletRequest request) {
@@ -89,8 +93,10 @@ public class FileController {
     }
 
     /**
+
      * Validate file.
-     */
+     
+ */
     private void validFile(MultipartFile multipartFile, FileUploadBizEnum fileUploadBizEnum) {
         long fileSize = multipartFile.getSize();
         String fileSuffix = FileUtil.getSuffix(multipartFile.getOriginalFilename());

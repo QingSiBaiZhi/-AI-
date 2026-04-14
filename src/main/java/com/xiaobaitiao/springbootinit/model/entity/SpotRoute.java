@@ -1,63 +1,93 @@
 package com.xiaobaitiao.springbootinit.model.entity;
 
-import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.io.Serializable;
 import java.util.Date;
 
 /**
- * 
- * @TableName spot_route
+
+ * spot_route table entity
+ 
  */
-@TableName(value ="spot_route")
+@TableName(value = "spot_route")
 public class SpotRoute implements Serializable {
+
     /**
+
      * id
-     */
+     
+ */
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
     /**
-     * 景点 id（字符串数组，用逗号分割，顺序从前往后)
-     */
+
+     * spot id list json
+     
+ */
     private String spotIds;
+
     /**
-     * adminId
-     */
+
+     * creator id
+     
+ */
     private Long adminId;
+
     /**
-     * 路线封面图
-     */
+
+     * route cover
+     
+ */
     private String spotRouteAvatar;
 
     /**
-     * 路线描述
-     */
+
+     * route name
+     
+ */
+    private String spotRouteName;
+
+    /**
+
+     * route description
+     
+ */
     private String spotRouteDescription;
 
     /**
-     * 创建时间
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+
+     * create time
+     
+ */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date createTime;
 
     /**
-     * 更新时间
-     */
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
+
+     * update time
+     
+ */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date updateTime;
 
     /**
-     * 是否删除
-     */
+
+     * logical delete
+     
+ */
     @TableLogic
     private Integer isDelete;
 
     @TableField(exist = false)
     private static final long serialVersionUID = 1L;
 
-    // Getter and Setter methods
     public Long getId() {
         return id;
     }
@@ -88,6 +118,14 @@ public class SpotRoute implements Serializable {
 
     public void setSpotRouteAvatar(String spotRouteAvatar) {
         this.spotRouteAvatar = spotRouteAvatar;
+    }
+
+    public String getSpotRouteName() {
+        return spotRouteName;
+    }
+
+    public void setSpotRouteName(String spotRouteName) {
+        this.spotRouteName = spotRouteName;
     }
 
     public String getSpotRouteDescription() {

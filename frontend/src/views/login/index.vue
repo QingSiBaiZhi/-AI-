@@ -57,10 +57,6 @@
           </el-form-item>
         </el-form>
 
-        <div class="auth-note">
-          测试账号：
-          <el-tag effect="plain">xiaobaitiao / 12345678</el-tag>
-        </div>
       </section>
     </main>
   </div>
@@ -76,8 +72,8 @@ import useUserStore from "@/store/modules/user";
 import { getTime } from "@/utils/time";
 
 const loginForm = reactive({
-  userAccount: "xiaobaitiao",
-  userPassword: "12345678"
+  userAccount: "",
+  userPassword: ""
 });
 
 const loginForms = ref<FormInstance>();
@@ -250,15 +246,6 @@ const register = () => {
 
 .primary-btn:hover {
   background: var(--apple-accent-hover);
-}
-
-.auth-note {
-  margin-top: 16px;
-  color: var(--apple-text-secondary);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 
 @media (max-width: 920px) {

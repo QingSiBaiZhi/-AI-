@@ -10,7 +10,9 @@ import javax.annotation.PostConstruct;
 import java.util.List;
 
 /**
+
  * 海口景点数据导入工具
+ 
  */
 @Component
 public class HaikouSpotImportUtil {
@@ -22,8 +24,10 @@ public class HaikouSpotImportUtil {
     private SpotService spotService;
 
     /**
+
      * 导入海口景点数据
-     */
+     
+ */
     public void importHaikouSpots() {
         System.out.println("开始导入海口景点数据...");
         

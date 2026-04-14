@@ -32,7 +32,7 @@
         <el-col :span="3" :offset="5">
           <el-form-item>
             <el-button @click="resetSearchParams">重置</el-button>
-            <el-button type="primary" @click="getUserList">查询 </el-button>
+            <el-button type="primary" @click="getUserList">查询</el-button>
           </el-form-item>
         </el-col>
       </el-row>
@@ -43,27 +43,33 @@
       border
       style="width: 100%; margin-bottom: 10px"
     >
-      <el-table-column type="index" width="48"></el-table-column>
+      <el-table-column type="index" width="48" />
       <el-table-column
         label="用户名"
         prop="userName"
         :copyable="true"
-      ></el-table-column>
+      />
       <el-table-column
         label="用户账户"
         prop="userAccount"
         :copyable="true"
-      ></el-table-column>
+      />
       <el-table-column label="头像" prop="userAvatar" width="150px">
         <template #default="{ row }">
           <el-image :src="row.userAvatar" style="width: 100px" />
         </template>
       </el-table-column>
-      <el-table-column
-        label="用户简介"
-        prop="userProfile"
-        :copyable="true"
-      ></el-table-column>
+      <el-table-column label="用户简介" prop="userProfile">
+        <template #default="{ row }">
+          <el-tooltip
+            :content="row.userProfile || '-'"
+            placement="top"
+            popper-class="multiline-table-tooltip"
+          >
+            <div class="multiline-table-cell">{{ row.userProfile || "-" }}</div>
+          </el-tooltip>
+        </template>
+      </el-table-column>
       <el-table-column label="角色" prop="userRole">
         <template #default="{ row }">
           <el-select v-model="row.userRole" placeholder="选择角色" disabled>
@@ -72,7 +78,7 @@
               :key="value"
               :label="item.text"
               :value="value"
-            ></el-option>
+            />
           </el-select>
         </template>
       </el-table-column>
@@ -81,18 +87,18 @@
         prop="createTime"
         sortable
         :formatter="formatDate"
-      ></el-table-column>
+      />
       <el-table-column label="操作" width="250px">
         <template #default="{ row }">
           <el-button @click="edit(row)">编辑</el-button>
-          <el-button type="primary" @click="view(row)"> 查看</el-button>
+          <el-button type="primary" @click="view(row)">查看</el-button>
           <el-popconfirm
             title="你确定要删除该用户吗？"
             @confirm="deleteUser(row)"
             @cancel="cancelEvent"
           >
             <template #reference>
-              <el-button type="success"> 删除</el-button>
+              <el-button type="success">删除</el-button>
             </template>
           </el-popconfirm>
         </template>
@@ -109,7 +115,6 @@
       @current-change="handleCurrentChange"
     />
 
-    <!-- 编辑对话框 -->
     <el-dialog
       title="编辑用户"
       v-model="editDialogVisible"
@@ -166,19 +171,18 @@
               :key="value"
               :label="item.text"
               :value="value"
-            ></el-option>
+            />
           </el-select>
         </el-form-item>
       </el-form>
       <span class="dialog-footer">
         <slot name="footer">
           <el-button @click="resetEditField(editFormRef)">取消</el-button>
-          <el-button type="primary" @click="saveEditForm">保存</el-button></slot
-        >
+          <el-button type="primary" @click="saveEditForm">保存</el-button>
+        </slot>
       </span>
     </el-dialog>
 
-    <!-- 查看对话框 -->
     <el-dialog title="查看用户" v-model="viewDialogVisible" width="50%">
       <el-form :model="viewForm" ref="viewFormRef" disabled>
         <el-form-item label="用户名" :label-width="formLabelWidth">
@@ -210,14 +214,14 @@
               :key="value"
               :label="item.text"
               :value="value"
-            ></el-option>
+            />
           </el-select>
         </el-form-item>
       </el-form>
       <span class="dialog-footer">
         <slot name="footer">
-          <el-button @click="viewDialogVisible = false">关闭</el-button></slot
-        >
+          <el-button @click="viewDialogVisible = false">关闭</el-button>
+        </slot>
       </span>
     </el-dialog>
   </div>
@@ -243,7 +247,7 @@ import {
 } from "@/api/userController";
 
 const loading = ref(false);
-const userList = ref([]);
+const userList = ref<any[]>([]);
 const pagination = ref({
   currentPage: 1,
   pageSize: 5,
@@ -260,7 +264,6 @@ const roleEnum = {
   admin: { text: "管理员", status: "Success" }
 };
 
-// 表单数据
 const editDialogVisible = ref(false);
 const viewDialogVisible = ref(false);
 const editForm = ref({
@@ -279,8 +282,7 @@ const viewForm = ref({
   userRole: ""
 });
 
-// 格式化时间
-const formatDate = (row, column, cellValue) => {
+const formatDate = (_row: any, _column: any, cellValue: any) => {
   return new Date(cellValue).toLocaleString();
 };
 
@@ -289,7 +291,6 @@ const handleSizeChange = (val: number) => {
   getUserList();
 };
 
-// 获取用户数据
 const getUserList = async () => {
   loading.value = true;
   try {
@@ -313,13 +314,11 @@ const getUserList = async () => {
   }
 };
 
-// 编辑用户
-const edit = (row) => {
+const edit = (row: any) => {
   editDialogVisible.value = true;
   Object.assign(editForm.value, row);
 };
 
-// 保存编辑表单
 const saveEditForm = async () => {
   const res = await updateUserUsingPost(editForm.value);
   if (res.code !== 200) {
@@ -331,15 +330,13 @@ const saveEditForm = async () => {
   getUserList();
 };
 
-// 重置编辑字段
 const resetEditField = (formEl: FormInstance | undefined) => {
   if (!formEl) return;
   formEl.resetFields();
   editDialogVisible.value = false;
 };
 
-// 删除用户
-const deleteUser = async (row) => {
+const deleteUser = async (row: any) => {
   const res = await deleteUserUsingPost({
     id: row.id
   });
@@ -351,13 +348,11 @@ const deleteUser = async (row) => {
   getUserList();
 };
 
-// 查看用户
-const view = (row) => {
+const view = (row: any) => {
   viewDialogVisible.value = true;
   Object.assign(viewForm.value, row);
 };
 
-// 重置搜索参数
 const resetSearchParams = () => {
   searchParams.value = {
     userName: "",
@@ -367,13 +362,11 @@ const resetSearchParams = () => {
   getUserList();
 };
 
-// 处理页码变化
 const handleCurrentChange = (val: number) => {
   pagination.value.currentPage = val;
   getUserList();
 };
 
-// 取消事件
 const cancelEvent = () => {
   ElMessage.success({
     duration: 1000,

@@ -30,10 +30,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
+
  * 景点门票表服务实现
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Service
 @Slf4j
@@ -47,11 +47,13 @@ public class SpotFeeServiceImpl extends ServiceImpl<SpotFeeMapper, SpotFee> impl
     @Resource
     private SpotFeeMapper spotFeeMapper;
     /**
+
      * 校验数据
      *
      * @param spotFee
      * @param add     对创建的数据进行校验
-     */
+     
+ */
     @Override
     public void validSpotFee(SpotFee spotFee, boolean add) {
         ThrowUtils.throwIf(spotFee == null, ErrorCode.PARAMS_ERROR);
@@ -75,11 +77,13 @@ public class SpotFeeServiceImpl extends ServiceImpl<SpotFeeMapper, SpotFee> impl
     }
 
     /**
+
      * 获取查询条件
      *
      * @param spotFeeQueryRequest
      * @return
-     */
+     
+ */
     @Override
     public QueryWrapper<SpotFee> getQueryWrapper(SpotFeeQueryRequest spotFeeQueryRequest) {
         QueryWrapper<SpotFee> queryWrapper = new QueryWrapper<>();
@@ -113,12 +117,14 @@ public class SpotFeeServiceImpl extends ServiceImpl<SpotFeeMapper, SpotFee> impl
     }
 
     /**
+
      * 获取景点门票表封装
      *
      * @param spotFee
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public SpotFeeVO getSpotFeeVO(SpotFee spotFee, HttpServletRequest request) {
         // 对象转封装类
@@ -127,12 +133,14 @@ public class SpotFeeServiceImpl extends ServiceImpl<SpotFeeMapper, SpotFee> impl
     }
 
     /**
+
      * 分页获取景点门票表封装
      *
      * @param spotFeePage
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public Page<SpotFeeVO> getSpotFeeVOPage(Page<SpotFee> spotFeePage, HttpServletRequest request) {
         List<SpotFee> spotFeeList = spotFeePage.getRecords();

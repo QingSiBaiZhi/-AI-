@@ -25,10 +25,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+
  * 用户对话表服务实现
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Service
 @Slf4j
@@ -38,11 +38,13 @@ public class UserAiMessageServiceImpl extends ServiceImpl<UserAiMessageMapper, U
     private UserService userService;
 
     /**
+
      * 校验数据
      *
      * @param userAiMessage
      * @param add           对创建的数据进行校验
-     */
+     
+ */
     @Override
     public void validUserAiMessage(UserAiMessage userAiMessage, boolean add) {
         ThrowUtils.throwIf(userAiMessage == null, ErrorCode.PARAMS_ERROR);
@@ -67,11 +69,13 @@ public class UserAiMessageServiceImpl extends ServiceImpl<UserAiMessageMapper, U
     }
 
     /**
+
      * 获取查询条件
      *
      * @param userAiMessageQueryRequest
      * @return
-     */
+     
+ */
     @Override
     public QueryWrapper<UserAiMessage> getQueryWrapper(UserAiMessageQueryRequest userAiMessageQueryRequest) {
         QueryWrapper<UserAiMessage> queryWrapper = new QueryWrapper<>();
@@ -83,6 +87,7 @@ public class UserAiMessageServiceImpl extends ServiceImpl<UserAiMessageMapper, U
         String userInputText = userAiMessageQueryRequest.getUserInputText();
         String aiGenerateText = userAiMessageQueryRequest.getAiGenerateText();
         Long userId = userAiMessageQueryRequest.getUserId();
+        String conversationId = userAiMessageQueryRequest.getConversationId();
         String sortField = userAiMessageQueryRequest.getSortField();
         String sortOrder = userAiMessageQueryRequest.getSortOrder();
 
@@ -94,20 +99,23 @@ public class UserAiMessageServiceImpl extends ServiceImpl<UserAiMessageMapper, U
         queryWrapper.ne(ObjectUtils.isNotEmpty(id), "id", id);
         queryWrapper.eq(ObjectUtils.isNotEmpty(id), "id", id);
         queryWrapper.eq(ObjectUtils.isNotEmpty(userId), "userId", userId);
+        queryWrapper.eq(StringUtils.isNotBlank(conversationId), "conversationId", conversationId);
         // 排序规则
         queryWrapper.orderBy(SqlUtils.validSortField(sortField),
-                sortOrder.equals(CommonConstant.SORT_ORDER_ASC),
+                CommonConstant.SORT_ORDER_ASC.equals(sortOrder),
                 sortField);
         return queryWrapper;
     }
 
     /**
+
      * 获取用户对话表封装
      *
      * @param userAiMessage
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public UserAiMessageVO getUserAiMessageVO(UserAiMessage userAiMessage, HttpServletRequest request) {
         // 对象转封装类
@@ -116,12 +124,14 @@ public class UserAiMessageServiceImpl extends ServiceImpl<UserAiMessageMapper, U
     }
 
     /**
+
      * 分页获取用户对话表封装
      *
      * @param userAiMessagePage
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public Page<UserAiMessageVO> getUserAiMessageVOPage(Page<UserAiMessage> userAiMessagePage, HttpServletRequest request) {
         List<UserAiMessage> userAiMessageList = userAiMessagePage.getRecords();

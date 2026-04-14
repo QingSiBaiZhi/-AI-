@@ -16,10 +16,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
+
  * 帖子点赞服务实现
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Service
 public class PostThumbServiceImpl extends ServiceImpl<PostThumbMapper, PostThumb>
@@ -29,12 +29,14 @@ public class PostThumbServiceImpl extends ServiceImpl<PostThumbMapper, PostThumb
     private PostService postService;
 
     /**
+
      * 点赞
      *
      * @param postId
      * @param loginUser
      * @return
-     */
+     
+ */
     @Override
     public int doPostThumb(long postId, User loginUser) {
         // 判断实体是否存在，根据类别获取实体
@@ -53,12 +55,14 @@ public class PostThumbServiceImpl extends ServiceImpl<PostThumbMapper, PostThumb
     }
 
     /**
+
      * 封装了事务的方法
      *
      * @param userId
      * @param postId
      * @return
-     */
+     
+ */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int doPostThumbInner(long userId, long postId) {

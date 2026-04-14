@@ -20,9 +20,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
+
  * SparkConsoleListener
  *
- * @author briqt
+ 
  */
 public class SparkConsoleListener extends SparkBaseListener {
     private static final Logger logger = LoggerFactory.getLogger(SparkConsoleListener.class);
@@ -72,6 +73,7 @@ public class SparkConsoleListener extends SparkBaseListener {
     }
 
     /**
+
      * 收到functionCall调用此方法
      *
      * @param functionCall  functionCall
@@ -80,7 +82,8 @@ public class SparkConsoleListener extends SparkBaseListener {
      * @param sparkRequest  本次会话的请求参数
      * @param sparkResponse 本次回调的响应数据
      * @param webSocket     本次会话的webSocket连接
-     */
+     
+ */
     @Override
     public void onFunctionCall(SparkResponseFunctionCall functionCall, SparkResponseUsage usage, Integer status, SparkRequest sparkRequest, SparkResponse sparkResponse, WebSocket webSocket) {
         String functionCallName = functionCall.getName();

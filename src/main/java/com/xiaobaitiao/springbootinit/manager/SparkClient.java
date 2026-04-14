@@ -19,9 +19,10 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
+
  * XfSparkClient
  *
- * @author briqt
+ 
  */
 public class SparkClient {
 
@@ -74,8 +75,10 @@ public class SparkClient {
     }
 
     /**
+
      * 获取认证之后的URL
-     */
+     
+ */
     public String getAuthUrl(String apiUrl) throws Exception {
         URL url = new URL(apiUrl);
         // 时间

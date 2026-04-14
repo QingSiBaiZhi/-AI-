@@ -25,10 +25,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+
  * 景点表服务实现
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Service
 @Slf4j
@@ -36,11 +36,13 @@ public class SpotServiceImpl extends ServiceImpl<SpotMapper, Spot> implements Sp
     @Resource
     private SpotMapper spotMapper;
     /**
+
      * 校验数据
      *
      * @param spot
      * @param add  对创建的数据进行校验
-     */
+     
+ */
     @Override
     public void validSpot(Spot spot, boolean add) {
         ThrowUtils.throwIf(spot == null, ErrorCode.PARAMS_ERROR);
@@ -61,11 +63,13 @@ public class SpotServiceImpl extends ServiceImpl<SpotMapper, Spot> implements Sp
     }
 
     /**
+
      * 获取查询条件
      *
      * @param spotQueryRequest
      * @return
-     */
+     
+ */
     @Override
     public QueryWrapper<Spot> getQueryWrapper(SpotQueryRequest spotQueryRequest) {
         QueryWrapper<Spot> queryWrapper = new QueryWrapper<>();
@@ -111,12 +115,14 @@ public class SpotServiceImpl extends ServiceImpl<SpotMapper, Spot> implements Sp
     }
 
     /**
+
      * 获取景点表封装
      *
      * @param spot
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public SpotVO getSpotVO(Spot spot, HttpServletRequest request) {
         // 对象转封装类
@@ -125,12 +131,14 @@ public class SpotServiceImpl extends ServiceImpl<SpotMapper, Spot> implements Sp
     }
 
     /**
+
      * 分页获取景点表封装
      *
      * @param spotPage
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public Page<SpotVO> getSpotVOPage(Page<Spot> spotPage, HttpServletRequest request) {
         List<Spot> spotList = spotPage.getRecords();

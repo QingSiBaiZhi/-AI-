@@ -61,7 +61,7 @@
         </el-table-column>
         <el-table-column prop="tags" label="标签">
           <template #default="scope">
-            <!-- 遍历 tagList 数组 -->
+            
             <el-tag
               v-for="(tag, index) in scope.row.tags"
               :key="index"
@@ -149,8 +149,7 @@ const getQuestionVoListByPage = async () => {
   if (code !== 200) {
     return ElMessage.error("获取题库列表页失败");
   }
-  // 处理 tags 数据
-  questionList.value = data.records.map((item) => {
+questionList.value = data.records.map((item) => {
     return {
       ...item,
       tags: JSON.parse(item.tags)

@@ -17,6 +17,21 @@ export async function addSpotRouteUsingPost(
   });
 }
 
+/** addSharedSpotRoute POST /api/spotRoute/share/add */
+export async function addSharedSpotRouteUsingPost(
+  body: API.SpotRouteAddRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseLong_>("/api/spotRoute/share/add", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    data: body,
+    ...(options || {})
+  });
+}
+
 /** deleteSpotRoute POST /api/spotRoute/delete */
 export async function deleteSpotRouteUsingPost(
   body: API.DeleteRequest,

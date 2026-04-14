@@ -18,9 +18,10 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 
 /**
+
  * SparkBaseListener
  *
- * @author briqt
+ 
  */
 public class SparkBaseListener extends WebSocketListener {
     private static final Logger logger = LoggerFactory.getLogger(SparkBaseListener.class);
@@ -38,6 +39,7 @@ public class SparkBaseListener extends WebSocketListener {
     }
 
     /**
+
      * 收到回答时会调用此方法
      *
      * @param content       回答内容
@@ -46,12 +48,14 @@ public class SparkBaseListener extends WebSocketListener {
      * @param sparkRequest  本次会话的请求参数
      * @param sparkResponse 本次回调的响应数据
      * @param webSocket     本次会话的webSocket连接
-     */
+     
+ */
     public void onMessage(String content, SparkResponseUsage usage, Integer status, SparkRequest sparkRequest, SparkResponse sparkResponse, WebSocket webSocket) {
         // 重写此方法，实现业务逻辑
     }
 
     /**
+
      * 收到functionCall调用此方法
      *
      * @param functionCall  functionCall
@@ -60,7 +64,8 @@ public class SparkBaseListener extends WebSocketListener {
      * @param sparkRequest  本次会话的请求参数
      * @param sparkResponse 本次回调的响应数据
      * @param webSocket     本次会话的webSocket连接
-     */
+     
+ */
     public void onFunctionCall(SparkResponseFunctionCall functionCall, SparkResponseUsage usage, Integer status, SparkRequest sparkRequest, SparkResponse sparkResponse, WebSocket webSocket) {
         // 重写此方法，实现业务逻辑
     }

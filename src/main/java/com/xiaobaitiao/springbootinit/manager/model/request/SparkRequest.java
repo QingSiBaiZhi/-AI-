@@ -7,9 +7,10 @@ import com.xiaobaitiao.springbootinit.manager.model.SparkRequestBuilder;
 import java.io.Serializable;
 
 /**
+
  * SparkRequest
  *
- * @author briqt
+ 
  */
 public class SparkRequest implements Serializable {
     private static final long serialVersionUID = 8142547165395379456L;

@@ -3,10 +3,10 @@ package com.xiaobaitiao.springbootinit.model.dto.user;
 import java.io.Serializable;
 
 /**
+
  * 用户登录请求
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 public class UserLoginRequest implements Serializable {
 

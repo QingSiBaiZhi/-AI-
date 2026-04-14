@@ -12,7 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+
  * 内容工具类
+ 
  */
 public class WordUtils {
     private static final WordTree WORD_TREE;
@@ -31,11 +33,13 @@ public class WordUtils {
     }
 
     /**
+
      * 从输入流中加载违禁词列表
      *
      * @param inputStream 输入流
      * @return 违禁词列表
-     */
+     
+ */
     private static List<String> loadBlackListFromStream(InputStream inputStream) {
         List<String> blackList = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
@@ -51,21 +55,25 @@ public class WordUtils {
     }
 
     /**
+
      * 检测文本中是否包含违禁词
      *
      * @param content 输入文本
      * @return 是否包含违禁词
-     */
+     
+ */
     public static boolean containsForbiddenWords(String content) {
         return !WORD_TREE.matchAll(content).isEmpty();
     }
 
     /**
+
      * 提取文本中的违禁词列表
      *
      * @param content 输入文本
      * @return 检测到的违禁词列表
-     */
+     
+ */
     public static List<String> extractForbiddenWords(String content) {
         return WORD_TREE.matchAll(content);
     }

@@ -27,10 +27,10 @@ import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 
 /**
+
  * 景点门票表接口
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @RestController
 @RequestMapping("/spotFee")
@@ -46,15 +46,15 @@ public class SpotFeeController {
     @Resource
     private UserService userService;
 
-    // region 增删改查
-
     /**
+
      * 创建景点门票表
      *
      * @param spotFeeAddRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/add")
     public BaseResponse<Long> addSpotFee(@RequestBody SpotFeeAddRequest spotFeeAddRequest, HttpServletRequest request) {
         ThrowUtils.throwIf(spotFeeAddRequest == null, ErrorCode.PARAMS_ERROR);
@@ -75,12 +75,14 @@ public class SpotFeeController {
     }
 
     /**
+
      * 删除景点门票表
      *
      * @param deleteRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/delete")
     public BaseResponse<Boolean> deleteSpotFee(@RequestBody DeleteRequest deleteRequest, HttpServletRequest request) {
         if (deleteRequest == null || deleteRequest.getId() <= 0) {
@@ -102,11 +104,13 @@ public class SpotFeeController {
     }
 
     /**
+
      * 更新景点门票表（仅管理员可用）
      *
      * @param spotFeeUpdateRequest
      * @return
-     */
+     
+ */
     @PostMapping("/update")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Boolean> updateSpotFee(@RequestBody SpotFeeUpdateRequest spotFeeUpdateRequest) {
@@ -129,11 +133,13 @@ public class SpotFeeController {
     }
 
     /**
+
      * 根据 id 获取景点门票表（封装类）
      *
      * @param id
      * @return
-     */
+     
+ */
     @GetMapping("/get/vo")
     public BaseResponse<SpotFeeVO> getSpotFeeVOById(long id, HttpServletRequest request) {
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
@@ -145,11 +151,13 @@ public class SpotFeeController {
     }
 
     /**
+
      * 分页获取景点门票表列表（仅管理员可用）
      *
      * @param spotFeeQueryRequest
      * @return
-     */
+     
+ */
     @PostMapping("/list/page")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Page<SpotFee>> listSpotFeeByPage(@RequestBody SpotFeeQueryRequest spotFeeQueryRequest) {
@@ -162,12 +170,14 @@ public class SpotFeeController {
     }
 
     /**
+
      * 分页获取景点门票表列表（封装类）
      *
      * @param spotFeeQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/list/page/vo")
     public BaseResponse<Page<SpotFeeVO>> listSpotFeeVOByPage(@RequestBody SpotFeeQueryRequest spotFeeQueryRequest,
                                                              HttpServletRequest request) {
@@ -183,12 +193,14 @@ public class SpotFeeController {
     }
 
     /**
+
      * 分页获取当前登录用户创建的景点门票表列表
      *
      * @param spotFeeQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/my/list/page/vo")
     public BaseResponse<Page<SpotFeeVO>> listMySpotFeeVOByPage(@RequestBody SpotFeeQueryRequest spotFeeQueryRequest,
                                                                HttpServletRequest request) {
@@ -208,12 +220,14 @@ public class SpotFeeController {
     }
 
     /**
+
      * 编辑景点门票表（给用户使用）
      *
      * @param spotFeeEditRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/edit")
     public BaseResponse<Boolean> editSpotFee(@RequestBody SpotFeeEditRequest spotFeeEditRequest, HttpServletRequest request) {
         if (spotFeeEditRequest == null || spotFeeEditRequest.getId() <= 0) {
@@ -240,12 +254,14 @@ public class SpotFeeController {
     }
 
     /**
+
      * 购票功能（多线程安全问题和事务回滚）
      *
      * @param buySpotFeeRequest 购票请求
      * @param request           HTTP 请求
      * @return 是否成功
-     */
+     
+ */
     @PostMapping("/buy")
     public synchronized BaseResponse<Boolean> buySpotFee(@RequestBody BuySpotFeeRequest buySpotFeeRequest, HttpServletRequest request) {
         // 1. 参数校验
@@ -326,5 +342,4 @@ public class SpotFeeController {
 
         return ResultUtils.success(result);
     }
-    // endregion
 }

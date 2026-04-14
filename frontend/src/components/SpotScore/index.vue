@@ -1,6 +1,6 @@
 <template>
   <div class="rating-component">
-    <!-- 左侧评分区域 -->
+    
     <div class="rating-left">
       <p class="rating-text">点此处进行评分</p>
       <div class="star-container">
@@ -22,7 +22,7 @@
       <p v-if="hasRated" class="rated-text">您已评分：{{ currentRating }} 分</p>
     </div>
 
-    <!-- 右侧平均分区域 -->
+    
     <div class="rating-right">
       <p class="average-rating">平均 {{ averageRating }} 分</p>
     </div>
@@ -41,24 +41,13 @@ import {
 import { useRoute } from "vue-router";
 import { GET_ID } from "@/utils/token";
 import eventBus from "@/utils/eventBus"; // 假设 GET_ID 是获取当前用户 ID 的工具函数
-
-// 使用路由获取当前景点 ID
 const route = useRoute();
 const spotId = route.params.id as string;
-
-// 当前用户评分
 const currentRating = ref(0);
-// 鼠标悬停时的评分
 const hoverRating = ref(0);
-// 平均分
 const averageRating = ref(0);
-// 用户是否已评分
 const hasRated = ref(false);
-
-// 获取当前用户 ID
 const userId = GET_ID();
-
-// 获取平均评分
 const fetchAverageScore = async () => {
   try {
     const res = await getAverageScoreUsingGet({ spotId });
@@ -71,8 +60,6 @@ const fetchAverageScore = async () => {
     ElMessage.error("获取平均评分失败");
   }
 };
-
-// 检查用户是否已评分
 const checkUserRating = async () => {
   try {
     const res = await listSpotScoreVoByPageUsingPost({
@@ -82,19 +69,15 @@ const checkUserRating = async () => {
       current: 1
     });
     if (res.code === 200 && res.data.records.length > 0) {
-      // 用户已评分
-      hasRated.value = true;
+hasRated.value = true;
       currentRating.value = res.data.records[0].score;
     } else {
-      // 用户未评分
-      hasRated.value = false;
+hasRated.value = false;
     }
   } catch (error) {
     ElMessage.error("检查用户评分失败");
   }
 };
-
-// 处理评分点击事件
 const handleRating = async (rating: number) => {
   if (hasRated.value) {
     ElMessage.warning("您已评分，不可重复评分");
@@ -109,8 +92,7 @@ const handleRating = async (rating: number) => {
       currentRating.value = rating;
       hasRated.value = true;
       ElMessage.success("评分成功");
-      // 重新获取平均评分
-      await fetchAverageScore();
+await fetchAverageScore();
       // 触发事件，通知 SpotScoreList 刷新数据
       eventBus.emit("refresh-score-list");
     } else {

@@ -1,16 +1,21 @@
 package com.xiaobaitiao.springbootinit.utils;
  
 /**
+
  * 坐标位置相关util
+ 
  */
 public class PositionUtil {
  
     /**
+
      * 赤道半径（单位：米）
-     */
+     
+ */
     private static final double EQUATOR_RADIUS = 6378137;
  
     /**
+
      * 方法一：（反余弦计算方式）
      *
      * @param longitude1 第一个点的经度
@@ -18,7 +23,8 @@ public class PositionUtil {
      * @param longitude2 第二个点的经度
      * @param latitude2  第二个点的纬度
      * @return 返回距离，单位km
-     */
+     
+ */
     public static double getDistance(double longitude1, double latitude1, double longitude2, double latitude2) {
         // 纬度
         double lat1 = Math.toRadians(latitude1);

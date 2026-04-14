@@ -33,10 +33,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+
  * 景点表接口
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @RestController
 @RequestMapping("/spot")
@@ -49,15 +49,15 @@ public class SpotController {
     @Resource
     private UserService userService;
 
-    // region 增删改查
-
     /**
+
      * 创建景点表
      *
      * @param spotAddRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/add")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Long> addSpot(@RequestBody SpotAddRequest spotAddRequest, HttpServletRequest request) {
@@ -96,12 +96,14 @@ public class SpotController {
     }
 
     /**
+
      * 删除景点表
      *
      * @param deleteRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/delete")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Boolean> deleteSpot(@RequestBody DeleteRequest deleteRequest, HttpServletRequest request) {
@@ -124,12 +126,14 @@ public class SpotController {
     }
 
     /**
+
      * 批量删除景点
      *
      * @param batchDeleteRequest 批量删除请求
      * @param request            http 请求
      * @return 删除结果汇总
-     */
+     
+ */
     @PostMapping("/delete/batch")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Map<String, Object>> deleteSpotBatch(@RequestBody SpotBatchDeleteRequest batchDeleteRequest,
@@ -182,11 +186,13 @@ public class SpotController {
     }
 
     /**
+
      * 更新景点表（仅管理员可用）
      *
      * @param spotUpdateRequest
      * @return
-     */
+     
+ */
     @PostMapping("/update")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Boolean> updateSpot(@RequestBody SpotUpdateRequest spotUpdateRequest) {
@@ -213,11 +219,13 @@ public class SpotController {
     }
 
     /**
+
      * 根据 id 获取景点表（封装类）
      *
      * @param id
      * @return
-     */
+     
+ */
     @GetMapping("/get/vo")
     public BaseResponse<SpotVO> getSpotVOById(long id, HttpServletRequest request) {
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
@@ -229,11 +237,13 @@ public class SpotController {
     }
 
     /**
+
      * 分页获取景点表列表（仅管理员可用）
      *
      * @param spotQueryRequest
      * @return
-     */
+     
+ */
     @PostMapping("/list/page")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Page<Spot>> listSpotByPage(@RequestBody SpotQueryRequest spotQueryRequest) {
@@ -246,12 +256,14 @@ public class SpotController {
     }
 
     /**
+
      * 分页获取景点表列表（封装类）
      *
      * @param spotQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/list/page/vo")
     public BaseResponse<Page<SpotVO>> listSpotVOByPage(@RequestBody SpotQueryRequest spotQueryRequest,
                                                        HttpServletRequest request) {
@@ -267,12 +279,14 @@ public class SpotController {
     }
 
     /**
+
      * 分页获取当前登录用户创建的景点表列表
      *
      * @param spotQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/my/list/page/vo")
     public BaseResponse<Page<SpotVO>> listMySpotVOByPage(@RequestBody SpotQueryRequest spotQueryRequest,
                                                          HttpServletRequest request) {
@@ -292,12 +306,14 @@ public class SpotController {
     }
 
     /**
+
      * 编辑景点表（给用户使用）
      *
      * @param spotEditRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/edit")
     public BaseResponse<Boolean> editSpot(@RequestBody SpotEditRequest spotEditRequest, HttpServletRequest request) {
         if (spotEditRequest == null || spotEditRequest.getId() <= 0) {
@@ -335,5 +351,4 @@ public class SpotController {
     public BaseResponse<List<Spot>> getTop10SpotsByViews() {
         return ResultUtils.success(spotService.getTop10SpotsByViews());
     }
-    // endregion
 }

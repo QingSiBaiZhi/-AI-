@@ -18,16 +18,13 @@
       </div>
       <div class="profile-form">
         <div class="avatar-uploader">
-          <el-upload
-            class="avatar-uploader__trigger"
-            :show-file-list="false"
-            :before-upload="beforeAvatarUpload"
-            :http-request="handleAvatarUpload"
-          >
-            <el-button plain :loading="uploadingAvatar">上传头像</el-button>
-          </el-upload>
+          <el-input
+            id="avatarUrlInput"
+            v-model="newUserAvatar"
+            placeholder="请输入头像图片 HTTP/HTTPS 链接"
+          />
           <span class="avatar-uploader__tip">
-            支持 JPG / PNG / WEBP / SVG，且文件不超过 1MB
+            仅支持 http:// 或 https:// 开头的图片链接
           </span>
         </div>
         <el-input
@@ -54,14 +51,8 @@
         <el-tab-pane label="收藏景点" name="spots">
           <SpotList :spot-list="spotList" />
         </el-tab-pane>
-        <el-tab-pane label="我的订单" name="orders">
-          <SpotOrderList :spot-order-list="spotOrderList" />
-        </el-tab-pane>
         <el-tab-pane label="我的评论" name="comments">
           <MyComment />
-        </el-tab-pane>
-        <el-tab-pane label="旅行日历" name="calendar">
-          <HeatmapChart :data="chartData" :year="selectedYear" />
         </el-tab-pane>
       </el-tabs>
     </section>
@@ -70,27 +61,19 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { ElMessage, type UploadRawFile, type UploadRequestOptions } from "element-plus";
+import { ElMessage } from "element-plus";
 import useUserStore from "@/store/modules/user";
 import { GET_ID } from "@/utils/token";
 import { getUserVoByIdUsingGet, updateMyUserUsingPost } from "@/api/userController";
 import { listUserSpotFavoritesVoByPageUsingPost } from "@/api/userSpotFavoritesController";
-import { getTravelDataUsingGet, listSpotOrderVoByPageUsingPost } from "@/api/spotOrderController";
-import { uploadFileUsingPost } from "@/api/fileController";
 import Post from "@/components/Post/index.vue";
 import MyComment from "@/components/MyComment/index.vue";
-import SpotOrderList from "@/components/SpotOrderList/index.vue";
 import SpotList from "@/components/SpotList/index.vue";
-import HeatmapChart from "@/components/CalendarChart/index.vue";
 
 const activeName = ref("posts");
 const userStore = useUserStore();
-const uploadingAvatar = ref(false);
 const newUserAvatar = ref("");
 const newUserName = ref("");
-const spotOrderList = ref<any[]>([]);
-const chartData = ref<{ date: string; value: number }[]>([]);
-const selectedYear = ref("2025");
 const spotList = ref<any[]>([]);
 
 const user = ref({
@@ -114,36 +97,6 @@ const getUserInformationById = async () => {
   newUserName.value = user.value.userName || "";
 };
 
-const fetchTravelData = async (userId: number | string, payStatus: number) => {
-  try {
-    const res = await getTravelDataUsingGet({ userId, payStatus });
-    if (res.code !== 200) {
-      ElMessage.error(res.message || "获取旅行数据失败");
-      return;
-    }
-    chartData.value = res.data || [];
-  } catch {
-    ElMessage.error("获取旅行数据失败");
-  }
-};
-
-const loadSpotOrderList = async () => {
-  try {
-    const res = await listSpotOrderVoByPageUsingPost({
-      current: 1,
-      pageSize: 10,
-      userId: GET_ID()
-    });
-    if (res.code !== 200) {
-      ElMessage.error("获取订单列表失败");
-      return;
-    }
-    spotOrderList.value = res.data.records || [];
-  } catch {
-    ElMessage.error("获取订单列表失败");
-  }
-};
-
 const loadSpotList = async () => {
   try {
     const res = await listUserSpotFavoritesVoByPageUsingPost({
@@ -165,9 +118,17 @@ const loadSpotList = async () => {
   }
 };
 
+const isValidAvatarUrl = (url: string) => /^https?:\/\/\S+$/i.test(url);
+
 const updateUserInfo = async () => {
+  const avatarUrl = newUserAvatar.value.trim();
+  if (avatarUrl && !isValidAvatarUrl(avatarUrl)) {
+    ElMessage.error("头像链接格式错误，请使用 http:// 或 https:// 开头");
+    return;
+  }
+
   const res = await updateMyUserUsingPost({
-    userAvatar: newUserAvatar.value || user.value.userAvatar,
+    userAvatar: avatarUrl || user.value.userAvatar,
     userName: newUserName.value || user.value.userName,
     userProfile: user.value.userProfile
   });
@@ -175,71 +136,14 @@ const updateUserInfo = async () => {
     ElMessage.error("更新用户信息失败");
     return;
   }
-  await userStore.updateAvatar(newUserAvatar.value || user.value.userAvatar);
+  await userStore.updateAvatar(avatarUrl || user.value.userAvatar);
   ElMessage.success("用户信息更新成功");
   await getUserInformationById();
-};
-
-const beforeAvatarUpload = (file: UploadRawFile) => {
-  const fileName = file.name || "";
-  const fileSuffix = fileName.includes(".")
-    ? fileName.split(".").pop()?.toLowerCase() || ""
-    : "";
-  const isImageMime = file.type ? file.type.startsWith("image/") : false;
-  const isAllowedSuffix = ["jpeg", "jpg", "png", "webp", "svg"].includes(fileSuffix);
-
-  if (!isImageMime && !isAllowedSuffix) {
-    ElMessage.error("仅支持 JPG / PNG / WEBP / SVG 格式");
-    return false;
-  }
-
-  const isLtOneMB = file.size / 1024 / 1024 < 1;
-  if (!isLtOneMB) {
-    ElMessage.error("头像大小不能超过 1MB");
-    return false;
-  }
-  return true;
-};
-
-const handleAvatarUpload = async (options: UploadRequestOptions) => {
-  uploadingAvatar.value = true;
-  try {
-    const uploadRes = await uploadFileUsingPost({}, { biz: "user_avatar" }, options.file as File);
-    if (uploadRes.code !== 200 || !uploadRes.data) {
-      const message = uploadRes.message || "头像上传失败";
-      ElMessage.error(message);
-      options.onError?.(new Error(message));
-      return;
-    }
-
-    const avatarUrl = uploadRes.data;
-    const saveRes = await updateMyUserUsingPost({ userAvatar: avatarUrl });
-    if (saveRes.code !== 200) {
-      const message = saveRes.message || "头像保存失败";
-      ElMessage.error(message);
-      options.onError?.(new Error(message));
-      return;
-    }
-
-    newUserAvatar.value = avatarUrl;
-    user.value.userAvatar = avatarUrl;
-    await userStore.updateAvatar(avatarUrl);
-    options.onSuccess?.(uploadRes);
-    ElMessage.success("头像上传并保存成功");
-  } catch (error: any) {
-    const errorMessage = error?.response?.data?.message || error?.message || "头像上传失败";
-    options.onError?.(error);
-    ElMessage.error(errorMessage);
-  } finally {
-    uploadingAvatar.value = false;
-  }
 };
 
 onMounted(() => {
   getUserInformationById();
   loadSpotList();
-  loadSpotOrderList();
-  fetchTravelData(GET_ID() as string, 1);
 });
 </script>
 

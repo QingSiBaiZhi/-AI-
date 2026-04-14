@@ -36,8 +36,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
+
  * 帖子评论接口
  *
+ 
  */
 @RestController
 @RequestMapping("/comment")
@@ -52,15 +54,16 @@ public class CommentController {
     private UserService userService;
     @Resource
     private PostService postService;
-    // region 增删改查
 
     /**
+
      * 创建帖子评论
      *
      * @param commentAddRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/add")
     public BaseResponse<Long> addComment(@RequestBody CommentAddRequest commentAddRequest, HttpServletRequest request) {
         ThrowUtils.throwIf(commentAddRequest == null, ErrorCode.PARAMS_ERROR);
@@ -91,12 +94,14 @@ public class CommentController {
     }
 
     /**
+
      * 删除帖子评论
      *
      * @param deleteRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/delete")
     public BaseResponse<Boolean> deleteComment(@RequestBody DeleteRequest deleteRequest, HttpServletRequest request) {
         if (deleteRequest == null || deleteRequest.getId() <= 0) {
@@ -118,11 +123,13 @@ public class CommentController {
     }
 
     /**
+
      * 更新帖子评论（仅管理员可用）
      *
      * @param commentUpdateRequest
      * @return
-     */
+     
+ */
     @PostMapping("/update")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Boolean> updateComment(@RequestBody CommentUpdateRequest commentUpdateRequest) {
@@ -146,11 +153,13 @@ public class CommentController {
     }
 
     /**
+
      * 根据 id 获取帖子评论（封装类）
      *
      * @param id
      * @return
-     */
+     
+ */
     @GetMapping("/get/vo")
     public BaseResponse<CommentVO> getCommentVOById(long id, HttpServletRequest request) {
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
@@ -163,11 +172,13 @@ public class CommentController {
 
 
     /**
+
      * 分页获取帖子评论列表（仅管理员可用）
      *
      * @param commentQueryRequest
      * @return
-     */
+     
+ */
     @PostMapping("/list/page")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Page<Comment>> listCommentByPage(@RequestBody CommentQueryRequest commentQueryRequest) {
@@ -180,12 +191,14 @@ public class CommentController {
     }
 
     /**
+
      * 分页获取帖子评论列表（封装类）
      *
      * @param commentQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/list/page/vo")
     public BaseResponse<Page<CommentVO>> listCommentVOByPage(@RequestBody CommentQueryRequest commentQueryRequest,
                                                              HttpServletRequest request) {
@@ -201,12 +214,14 @@ public class CommentController {
     }
 
     /**
+
      * 分页获取当前登录用户创建的帖子评论列表
      *
      * @param commentQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/my/list/page/vo")
     public BaseResponse<Page<CommentVO>> listMyCommentVOByPage(@RequestBody CommentQueryRequest commentQueryRequest,
                                                                HttpServletRequest request) {
@@ -226,12 +241,14 @@ public class CommentController {
     }
 
     /**
+
      * 编辑帖子评论（给用户使用）
      *
      * @param commentEditRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/edit")
     public BaseResponse<Boolean> editComment(@RequestBody CommentEditRequest commentEditRequest, HttpServletRequest request) {
         if (commentEditRequest == null || commentEditRequest.getId() <= 0) {
@@ -258,14 +275,14 @@ public class CommentController {
         return ResultUtils.success(true);
     }
 
-    // endregion
-
     /**
+
      * 根据 帖子id 获取帖子评论（封装类）
      *
      * @param postId
      * @return
-     */
+     
+ */
     @GetMapping("/get/questonCommnet")
     public BaseResponse<List<CommentVO>> getCommentByPostId(long postId, HttpServletRequest request) {
 
@@ -274,11 +291,13 @@ public class CommentController {
     }
 
     /**
+
      * 分页获取当前登录用户创建的帖子评论列表
      *
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/myComments")
     public BaseResponse<List<MyCommentVO>> listMyComments(HttpServletRequest request) {
         // 补充查询条件，只查询当前登录用户的数据

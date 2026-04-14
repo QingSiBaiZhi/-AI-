@@ -6,48 +6,57 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import java.io.Serializable;
 import java.util.Date;
 
-/**
- * 
- * @TableName user_ai_message
- */
+
 @TableName(value ="user_ai_message")
 public class UserAiMessage implements Serializable {
-    /**
-     * 
-     */
+    
     @TableId(type= IdType.ASSIGN_ID)
     private Long id;
 
     /**
+
      * 用户输入
-     */
+     
+ */
     private String userInputText;
 
     /**
+
      * AI 生成结果
-     */
+     
+ */
     private String aiGenerateText;
 
     /**
+
      * 用户ID
-     */
+     
+ */
     private Long userId;
 
+    private String conversationId;
+
     /**
+
      * 创建时间
-     */
+     
+ */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
     private Date createTime;
 
     /**
+
      * 更新时间
-     */
+     
+ */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss",timezone = "GMT+8")
     private Date updateTime;
 
     /**
+
      * 逻辑删除
-     */
+     
+ */
     @TableLogic
     private Integer isDelete;
 
@@ -85,6 +94,14 @@ public class UserAiMessage implements Serializable {
 
     public void setUserId(Long userId) {
         this.userId = userId;
+    }
+
+    public String getConversationId() {
+        return conversationId;
+    }
+
+    public void setConversationId(String conversationId) {
+        this.conversationId = conversationId;
     }
 
     public Date getCreateTime() {

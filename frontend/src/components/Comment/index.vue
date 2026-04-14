@@ -7,10 +7,10 @@
         </div>
       </template>
 
-      <!-- 评论输入框 -->
+      
       <el-card class="comment-input-card">
         <el-row style="display: flex; align-items: center">
-          <!-- 头像 -->
+          
           <el-avatar
             :src="loginUser.userAvatar || '/assets/logo.png'"
             size="default"
@@ -35,7 +35,7 @@
         </el-button>
       </el-card>
 
-      <!-- 评论列表 -->
+      
       <div v-if="comments.length > 0" class="comment-list">
         <div v-for="comment in comments" :key="comment.id" class="comment-item">
           <CommentView
@@ -81,7 +81,6 @@ const commentText = ref("");
 const comments = ref([]);
 const commentAreaId = ref();
 const showCount = ref(new Map());
-// 获取评论
 const getComments = async () => {
   try {
     const res = await getCommentByPostIdUsingGet({
@@ -100,13 +99,11 @@ const getComments = async () => {
     ElMessage.error("获取评论失败: " + e.message);
   }
 };
-//取消
 const doCancel = async () => {
   placeholder.value = "";
   commentAreaId.value = -1;
   parentId.value = null;
 };
-// 提交评论
 const doComment = async () => {
   if (!commentText.value) {
     ElMessage.warning("评论内容不能为空");
@@ -135,22 +132,16 @@ const doComment = async () => {
     ElMessage.error("评论失败: " + e.message);
   }
 };
-
-// 处理回复
 const handleReply = (comment) => {
   if (comment.ancestorId == null) {
-    // 一级评论
-    commentAreaId.value = comment.id;
+commentAreaId.value = comment.id;
   } else {
     commentAreaId.value = comment.ancestorId;
   }
   parentId.value = comment.id;
   placeholder.value = `回复@${comment.user?.userName}`;
-  // 这里可以处理回复逻辑
-  // console.log("回复评论:", comment);
+// console.log("回复评论:", comment);
 };
-
-// 处理删除
 const handleDelete = async (commentId) => {
   try {
     const res = await deleteCommentUsingPost({ id: commentId });

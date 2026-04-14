@@ -5,8 +5,6 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from "vue";
 import * as echarts from "echarts";
-
-// 定义 props
 const props = defineProps({
   data: {
     type: Array as () => { date: string; value: number }[],
@@ -17,11 +15,7 @@ const props = defineProps({
     required: true
   }
 });
-
-// 获取 DOM 元素
 const chartDom = ref<HTMLElement | null>(null);
-
-// 初始化图表
 const initChart = () => {
   if (!chartDom.value) return;
 
@@ -54,8 +48,6 @@ const initChart = () => {
 
   myChart.setOption(option);
 };
-
-// 监听 props.data 的变化，重新渲染图表
 watch(
   () => props.data,
   () => {
@@ -63,8 +55,6 @@ watch(
   },
   { deep: true }
 );
-
-// 组件挂载时初始化图表
 onMounted(() => {
   initChart();
 });

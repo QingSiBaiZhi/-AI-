@@ -4,20 +4,27 @@
       <img :src="route.spotRouteAvatar || fallbackCover" alt="路线封面" />
       <div class="route-hero__copy">
         <p class="kicker">路线详情</p>
-        <h1>{{ route.spotRouteDescription || "景点路线" }}</h1>
+        <h1>{{ route.spotRouteName || "未命名路线" }}</h1>
+        <p class="desc multiline-text">
+          {{ route.spotRouteDescription || "暂无路线描述" }}
+        </p>
         <p>创建时间：{{ route.createTime || "-" }}</p>
-          <p>管理员编号：{{ route.adminId || "-" }}</p>
+        <p>发布者编号：{{ route.adminId || "-" }}</p>
       </div>
     </section>
 
     <section class="apple-card route-spots">
-      <h2>包含景点</h2>
-      <p>{{ route.spotNameList.join(" · ") || "暂无景点名称数据" }}</p>
-      <ul>
-        <li v-for="(distance, index) in route.spotDistanceList" :key="index">
-          第 {{ index + 1 }} 段：{{ distance.toFixed(2) }} 公里
-        </li>
-      </ul>
+      <h2>景点列表</h2>
+      <div v-if="route.spotNameList.length" class="spot-tag-list">
+        <el-tag
+          v-for="(spotName, index) in route.spotNameList"
+          :key="`${index}-${spotName}`"
+          effect="plain"
+        >
+          {{ spotName }}
+        </el-tag>
+      </div>
+      <p v-else class="spot-path">暂无景点名称数据</p>
     </section>
   </div>
 </template>
@@ -29,27 +36,42 @@ import { ElMessage } from "element-plus";
 import { getSpotRouteVoByIdUsingGet } from "@/api/spotRouteController";
 
 const routeInfo = useRoute();
-const routeId = routeInfo.params.id as string;
 const fallbackCover = "https://pic.yupi.icu/5563/202502241320811.jpg";
+
+const getRouteId = (): string => {
+  const rawId = routeInfo.params.id;
+  if (Array.isArray(rawId)) {
+    return String(rawId[0] || "").trim();
+  }
+  return String(rawId || "").trim();
+};
 
 const route = ref({
   spotNameList: [] as string[],
-  spotDistanceList: [] as number[],
-  adminId: 0,
+  adminId: "",
   spotRouteAvatar: "",
+  spotRouteName: "",
   spotRouteDescription: "",
   createTime: ""
 });
 
 const fetchRouteDetail = async () => {
+  const routeId = getRouteId();
+  if (!routeId || !/^\d+$/.test(routeId)) {
+    ElMessage.error("路线参数错误");
+    return;
+  }
   try {
-    const res = await getSpotRouteVoByIdUsingGet({ id: routeId });
+    const res = await getSpotRouteVoByIdUsingGet({ id: routeId } as any);
     if (res.code !== 200) {
       ElMessage.error(res.message || "获取路线详情失败");
       return;
     }
-    route.value = res.data;
-  } catch {
+    route.value = {
+      ...route.value,
+      ...(res.data || {})
+    };
+  } catch (error) {
     ElMessage.error("获取路线详情失败");
   }
 };
@@ -96,6 +118,12 @@ onMounted(() => {
   line-height: 1.1;
 }
 
+.route-hero__copy .desc {
+  margin-top: 12px;
+  color: var(--apple-text-main);
+  line-height: 1.6;
+}
+
 .route-hero__copy p {
   margin-top: 8px;
   color: var(--apple-text-secondary);
@@ -109,15 +137,16 @@ onMounted(() => {
   font-size: 24px;
 }
 
-.route-spots p {
+.spot-path {
   margin-top: 10px;
   color: var(--apple-text-secondary);
 }
 
-.route-spots ul {
+.spot-tag-list {
   margin-top: 12px;
-  display: grid;
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 @media (max-width: 860px) {

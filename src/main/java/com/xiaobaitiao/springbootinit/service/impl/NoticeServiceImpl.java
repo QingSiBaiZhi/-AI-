@@ -27,10 +27,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
+
  * 公告服务实现
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Service
 @Slf4j
@@ -40,11 +40,13 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
     private UserService userService;
 
     /**
+
      * 校验数据
      *
      * @param notice
      * @param add    对创建的数据进行校验
-     */
+     
+ */
     @Override
     public void validNotice(Notice notice, boolean add) {
         ThrowUtils.throwIf(notice == null, ErrorCode.PARAMS_ERROR);
@@ -65,11 +67,13 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
     }
 
     /**
+
      * 获取查询条件
      *
      * @param noticeQueryRequest
      * @return
-     */
+     
+ */
     @Override
     public QueryWrapper<Notice> getQueryWrapper(NoticeQueryRequest noticeQueryRequest) {
         QueryWrapper<Notice> queryWrapper = new QueryWrapper<>();
@@ -92,18 +96,18 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
     }
 
     /**
+
      * 获取公告封装
      *
      * @param notice
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public NoticeVO getNoticeVO(Notice notice, HttpServletRequest request) {
         // 对象转封装类
         NoticeVO noticeVO = NoticeVO.objToVo(notice);
-
-        // region 可选
         // 1. 关联查询用户信息
         Long userId = notice.getNoticeAdminId();
         User user = null;
@@ -116,12 +120,14 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
     }
 
     /**
+
      * 分页获取公告封装
      *
      * @param noticePage
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public Page<NoticeVO> getNoticeVOPage(Page<Notice> noticePage, HttpServletRequest request) {
         List<Notice> noticeList = noticePage.getRecords();
@@ -135,7 +141,6 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
         }).collect(Collectors.toList());
 
         // todo 可以根据需要为封装对象补充值，不需要的内容可以删除
-        // region 可选
         // 1. 关联查询用户信息
         Set<Long> userIdSet = noticeList.stream().map(Notice::getNoticeAdminId).collect(Collectors.toSet());
         Map<Long, List<User>> userIdUserListMap = userService.listByIds(userIdSet).stream()
@@ -150,7 +155,6 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
             }
             noticeVO.setUser(userService.getUserVO(user));
         });
-        // endregion
 
         noticeVOPage.setRecords(noticeVOList);
         return noticeVOPage;

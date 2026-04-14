@@ -28,10 +28,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+
  * 用户景点收藏关联表服务实现
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @Service
 @Slf4j
@@ -42,11 +42,13 @@ public class UserSpotFavoritesServiceImpl extends ServiceImpl<UserSpotFavoritesM
     @Resource
     private SpotService spotService;
     /**
+
      * 校验数据
      *
      * @param userSpotFavorites
      * @param add               对创建的数据进行校验
-     */
+     
+ */
     @Override
     public void validUserSpotFavorites(UserSpotFavorites userSpotFavorites, boolean add) {
         ThrowUtils.throwIf(userSpotFavorites == null, ErrorCode.PARAMS_ERROR);
@@ -60,11 +62,13 @@ public class UserSpotFavoritesServiceImpl extends ServiceImpl<UserSpotFavoritesM
     }
 
     /**
+
      * 获取查询条件
      *
      * @param userSpotFavoritesQueryRequest
      * @return
-     */
+     
+ */
     @Override
     public QueryWrapper<UserSpotFavorites> getQueryWrapper(UserSpotFavoritesQueryRequest userSpotFavoritesQueryRequest) {
         QueryWrapper<UserSpotFavorites> queryWrapper = new QueryWrapper<>();
@@ -93,12 +97,14 @@ public class UserSpotFavoritesServiceImpl extends ServiceImpl<UserSpotFavoritesM
     }
 
     /**
+
      * 获取用户景点收藏关联表封装
      *
      * @param userSpotFavorites
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public UserSpotFavoritesVO getUserSpotFavoritesVO(UserSpotFavorites userSpotFavorites, HttpServletRequest request) {
         // 对象转封装类
@@ -106,12 +112,14 @@ public class UserSpotFavoritesServiceImpl extends ServiceImpl<UserSpotFavoritesM
     }
 
     /**
+
      * 分页获取用户景点收藏关联表封装
      *
      * @param userSpotFavoritesPage
      * @param request
      * @return
-     */
+     
+ */
     @Override
     public Page<UserSpotFavoritesVO> getUserSpotFavoritesVOPage(Page<UserSpotFavorites> userSpotFavoritesPage, HttpServletRequest request) {
         List<UserSpotFavorites> userSpotFavoritesList = userSpotFavoritesPage.getRecords();

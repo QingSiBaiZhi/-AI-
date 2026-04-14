@@ -24,11 +24,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
+
  * 微信公众号相关接口
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
- **/
+ *
+ */
 @RestController
 @RequestMapping("/")
 public class WxMpController {
@@ -92,11 +92,13 @@ public class WxMpController {
     }
 
     /**
+
      * 设置公众号菜单
      *
      * @return
      * @throws WxErrorException
-     */
+     
+ */
     @GetMapping("/setMenu")
     public String setMenu() throws WxErrorException {
         log.info("setMenu");

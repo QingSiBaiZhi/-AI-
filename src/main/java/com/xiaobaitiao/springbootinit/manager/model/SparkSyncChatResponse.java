@@ -8,28 +8,35 @@ import com.xiaobaitiao.springbootinit.manager.model.response.SparkTextUsage;
 import java.io.Serializable;
 
 /**
+
  * SparkTextChatResponse
  *
- * @author briqt
+ 
  */
 public class SparkSyncChatResponse implements Serializable {
     private static final long serialVersionUID = -6785055441385392782L;
 
     /**
+
      * 回答内容
-     */
+     
+ */
     private String content;
 
     private SparkResponseFunctionCall functionCall;
 
     /**
+
      * tokens统计
-     */
+     
+ */
     private SparkTextUsage textUsage;
 
     /**
+
      * 内部自用字段
-     */
+     
+ */
     private boolean ok = false;
 
     private Throwable exception;

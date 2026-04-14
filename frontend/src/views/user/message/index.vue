@@ -163,7 +163,7 @@ onMounted(() => {
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.52);
   color: #fff;
-  white-space: nowrap;
+  white-space: pre-line;
 }
 
 .bullet-item img {

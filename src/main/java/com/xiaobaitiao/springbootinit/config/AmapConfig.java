@@ -4,7 +4,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 /**
+
  * 高德地图配置类
+ 
  */
 @Component
 @ConfigurationProperties(prefix = "amap")

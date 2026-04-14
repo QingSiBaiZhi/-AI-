@@ -1,7 +1,12 @@
 <template>
   <div class="apple-page ai-page">
     <header class="ai-header">
-      <h1 class="apple-page-title">AI 旅游对话</h1>
+      <div class="ai-header__top">
+        <h1 class="apple-page-title">AI 旅游对话</h1>
+        <el-button :disabled="isLoading" plain @click="startNewConversation">
+          新对话
+        </el-button>
+      </div>
       <p class="apple-page-subtitle">
         告诉 AI 你的出行偏好，快速获取个性化路线建议。
       </p>
@@ -60,7 +65,10 @@ import "md-editor-v3/lib/style.css";
 import { nextTick, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
 import { GET_AVATAR, GET_ID } from "@/utils/token";
-import { addUserAiMessageUsingPost } from "@/api/userAiMessageController";
+import {
+  addUserAiMessageUsingPost,
+  listMyUserAiMessageVoByPageUsingPost
+} from "@/api/userAiMessageController";
 
 interface Message {
   role: "user" | "bot";
@@ -68,10 +76,31 @@ interface Message {
 }
 
 const THINKING_PLACEHOLDER = "思考中...";
+const WELCOME_MESSAGE =
+  "欢迎使用 AI 旅游对话，请告诉我你的目的地偏好、出发时间与交通方式。";
+const HISTORY_PAGE_SIZE = 20;
+
 const isLoading = ref(false);
 const inputMessage = ref("");
 const messagesRef = ref<HTMLElement | null>(null);
 const sseMessages = ref<Message[]>([]);
+const currentConversationId = ref("");
+
+const getConversationStorageKey = () => {
+  const userId = GET_ID() ?? "anonymous";
+  return `ai_talk_conversation_${userId}`;
+};
+
+const generateConversationId = () => {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+};
+
+const setWelcomeMessage = () => {
+  sseMessages.value = [{ role: "bot", content: WELCOME_MESSAGE }];
+};
 
 const scrollToBottom = () => {
   nextTick(() => {
@@ -80,8 +109,68 @@ const scrollToBottom = () => {
   });
 };
 
+const ensureConversationId = () => {
+  const storageKey = getConversationStorageKey();
+  let conversationId = localStorage.getItem(storageKey) ?? "";
+  if (!conversationId.trim()) {
+    conversationId = generateConversationId();
+    localStorage.setItem(storageKey, conversationId);
+  }
+  currentConversationId.value = conversationId;
+};
+
+const loadConversationHistory = async () => {
+  if (!currentConversationId.value) {
+    setWelcomeMessage();
+    return;
+  }
+  try {
+    const res = await listMyUserAiMessageVoByPageUsingPost({
+      conversationId: currentConversationId.value,
+      current: 1,
+      pageSize: HISTORY_PAGE_SIZE,
+      sortField: "createTime",
+      sortOrder: "ascend"
+    });
+    const records = res?.data?.records ?? [];
+    if (!records.length) {
+      setWelcomeMessage();
+      return;
+    }
+
+    const historyMessages: Message[] = [];
+    records.forEach((record) => {
+      const userText = record?.userInputText?.trim();
+      const aiText = record?.aiGenerateText?.trim();
+      if (userText) {
+        historyMessages.push({ role: "user", content: userText });
+      }
+      if (aiText) {
+        historyMessages.push({ role: "bot", content: aiText });
+      }
+    });
+
+    if (!historyMessages.length) {
+      setWelcomeMessage();
+      return;
+    }
+
+    sseMessages.value = historyMessages;
+    scrollToBottom();
+  } catch (error) {
+    setWelcomeMessage();
+    ElMessage.warning("加载对话历史失败，已新建会话");
+  }
+};
+
+const initializeConversation = async () => {
+  ensureConversationId();
+  await loadConversationHistory();
+};
+
 const sendMessage = async () => {
-  if (!inputMessage.value.trim()) return;
+  const content = inputMessage.value.trim();
+  if (!content || isLoading.value) return;
 
   isLoading.value = true;
   ElMessage.success({
@@ -89,13 +178,14 @@ const sendMessage = async () => {
     message: "正在生成回答，请稍候..."
   });
 
-  sseMessages.value.push({ role: "user", content: inputMessage.value });
+  sseMessages.value.push({ role: "user", content });
   scrollToBottom();
   sseMessages.value.push({ role: "bot", content: THINKING_PLACEHOLDER });
 
   try {
     const res = await addUserAiMessageUsingPost({
-      userInputText: inputMessage.value,
+      conversationId: currentConversationId.value,
+      userInputText: content,
       userId: GET_ID()
     });
 
@@ -121,18 +211,31 @@ const sendMessage = async () => {
   }
 };
 
-onMounted(() => {
-  sseMessages.value.push({
-    role: "bot",
-    content:
-      "欢迎使用 AI 旅游对话，请告诉我你的目的地偏好、出发时间与交通方式。"
-  });
+const startNewConversation = () => {
+  const newConversationId = generateConversationId();
+  currentConversationId.value = newConversationId;
+  localStorage.setItem(getConversationStorageKey(), newConversationId);
+  inputMessage.value = "";
+  setWelcomeMessage();
+  scrollToBottom();
+  ElMessage.success("已开启新对话");
+};
+
+onMounted(async () => {
+  await initializeConversation();
 });
 </script>
 
 <style scoped lang="scss">
 .ai-page {
   padding-top: 28px;
+}
+
+.ai-header__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .chat-shell {
@@ -192,6 +295,10 @@ onMounted(() => {
 
   .chat-input {
     flex-direction: column;
+  }
+
+  .ai-header__top {
+    align-items: flex-start;
   }
 }
 </style>

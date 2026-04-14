@@ -1,13 +1,11 @@
 import axios from "axios";
 import { ElMessage } from "element-plus";
 import useUserStore from "@/store/modules/user";
-//创建axios实例
 const request = axios.create({
   baseURL: process.env.VUE_APP_API_BASE_URL,
   timeout: 60000,
   withCredentials: true
 });
-//请求拦截器
 request.interceptors.request.use((config) => {
   // 获取用户相关的小仓库，获取仓库内部的token,登录成功以后携带给服务器
   const userStore = useUserStore();
@@ -18,13 +16,11 @@ request.interceptors.request.use((config) => {
     "Bearer " + window.localStorage.getItem("TOKEN");
   return config;
 });
-//响应拦截器
 request.interceptors.response.use(
   (response) => {
     return response.data;
   },
   (error) => {
-    //处理网络错误
     const status = error?.response?.status ?? 0;
     const backendMessage =
       error?.response?.data?.message || error?.response?.data?.msg;

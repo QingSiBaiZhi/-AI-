@@ -11,8 +11,6 @@ import * as postController from "./postController";
 import * as postFavourController from "./postFavourController";
 import * as postThumbController from "./postThumbController";
 import * as spotController from "./spotController";
-import * as spotFeeController from "./spotFeeController";
-import * as spotOrderController from "./spotOrderController";
 import * as spotRouteController from "./spotRouteController";
 import * as spotScoreController from "./spotScoreController";
 import * as userController from "./userController";
@@ -28,8 +26,6 @@ export default {
   postFavourController,
   postThumbController,
   spotController,
-  spotFeeController,
-  spotOrderController,
   spotRouteController,
   spotScoreController,
   userController,

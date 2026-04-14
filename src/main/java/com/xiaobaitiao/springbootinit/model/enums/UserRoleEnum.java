@@ -6,10 +6,10 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.ObjectUtils;
 
 /**
+
  * 用户角色枚举
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 public enum UserRoleEnum {
 
@@ -27,20 +27,24 @@ public enum UserRoleEnum {
     }
 
     /**
+
      * 获取值列表
      *
      * @return
-     */
+     
+ */
     public static List<String> getValues() {
         return Arrays.stream(values()).map(item -> item.value).collect(Collectors.toList());
     }
 
     /**
+
      * 根据 value 获取枚举
      *
      * @param value
      * @return
-     */
+     
+ */
     public static UserRoleEnum getEnumByValue(String value) {
         if (ObjectUtils.isEmpty(value)) {
             return null;

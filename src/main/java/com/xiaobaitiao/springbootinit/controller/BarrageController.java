@@ -26,10 +26,10 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 /**
+
  * 弹幕接口
  *
- * @author 程序员小白条
- * @from <a href="https://luoye6.github.io/"> 个人博客
+ 
  */
 @RestController
 @RequestMapping("/barrage")
@@ -42,15 +42,15 @@ public class BarrageController {
     @Resource
     private UserService userService;
 
-    // region 增删改查
-
     /**
+
      * 创建弹幕
      *
      * @param barrageAddRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/add")
     public BaseResponse<Long> addBarrage(@RequestBody BarrageAddRequest barrageAddRequest, HttpServletRequest request) {
         ThrowUtils.throwIf(barrageAddRequest == null, ErrorCode.PARAMS_ERROR);
@@ -70,12 +70,14 @@ public class BarrageController {
     }
 
     /**
+
      * 删除弹幕
      *
      * @param deleteRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/delete")
     public BaseResponse<Boolean> deleteBarrage(@RequestBody DeleteRequest deleteRequest, HttpServletRequest request) {
         if (deleteRequest == null || deleteRequest.getId() <= 0) {
@@ -97,11 +99,13 @@ public class BarrageController {
     }
 
     /**
+
      * 更新弹幕（仅管理员可用）
      *
      * @param barrageUpdateRequest
      * @return
-     */
+     
+ */
     @PostMapping("/update")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Boolean> updateBarrage(@RequestBody BarrageUpdateRequest barrageUpdateRequest) {
@@ -124,11 +128,13 @@ public class BarrageController {
     }
 
     /**
+
      * 根据 id 获取弹幕（封装类）
      *
      * @param id
      * @return
-     */
+     
+ */
     @GetMapping("/get/vo")
     public BaseResponse<BarrageVO> getBarrageVOById(long id, HttpServletRequest request) {
         ThrowUtils.throwIf(id <= 0, ErrorCode.PARAMS_ERROR);
@@ -140,11 +146,13 @@ public class BarrageController {
     }
 
     /**
+
      * 分页获取弹幕列表（仅管理员可用）
      *
      * @param barrageQueryRequest
      * @return
-     */
+     
+ */
     @PostMapping("/list/page")
     @AuthCheck(mustRole = UserConstant.ADMIN_ROLE)
     public BaseResponse<Page<Barrage>> listBarrageByPage(@RequestBody BarrageQueryRequest barrageQueryRequest) {
@@ -157,12 +165,14 @@ public class BarrageController {
     }
 
     /**
+
      * 分页获取弹幕列表（封装类）
      *
      * @param barrageQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/list/page/vo")
     public BaseResponse<Page<BarrageVO>> listBarrageVOByPage(@RequestBody BarrageQueryRequest barrageQueryRequest,
                                                                HttpServletRequest request) {
@@ -178,12 +188,14 @@ public class BarrageController {
     }
 
     /**
+
      * 分页获取当前登录用户创建的弹幕列表
      *
      * @param barrageQueryRequest
      * @param request
      * @return
-     */
+     
+ */
     @PostMapping("/my/list/page/vo")
     public BaseResponse<Page<BarrageVO>> listMyBarrageVOByPage(@RequestBody BarrageQueryRequest barrageQueryRequest,
                                                                  HttpServletRequest request) {

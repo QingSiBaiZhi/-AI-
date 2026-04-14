@@ -37,7 +37,7 @@
         <div class="spot-body">
           <h3>{{ spot.spotName }}</h3>
           <p class="spot-location">{{ spot.spotLocation || "未知地点" }}</p>
-          <p class="spot-desc">
+          <p class="spot-desc multiline-text">
             {{ spot.spotDescription || "暂无景点介绍" }}
           </p>
           <div v-if="spot.spotTags" class="spot-tags">

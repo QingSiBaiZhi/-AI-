@@ -4,7 +4,6 @@ import { constantRoutes } from "@/router/routes/constant";
 const router = createRouter({
   history: createWebHistory(),
   routes: constantRoutes,
-  // 滚动行为
   scrollBehavior() {
     return {
       left: 0,

@@ -1,5 +1,3 @@
-// 封装本地存储数据与读取数据的方法
-
 export const SET_TOKEN = (token: string) => {
   localStorage.setItem("TOKEN", token);
 };
@@ -33,8 +31,6 @@ export const SET_USER_NAME = (userName: string) => {
 export const GET_USER_NAME = () => {
   return localStorage.getItem("userName") ?? "";
 };
-
-// 新增删除方法
 export const REMOVE_ROLE = () => {
   localStorage.removeItem("role");
 };

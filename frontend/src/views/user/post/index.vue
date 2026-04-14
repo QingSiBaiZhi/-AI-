@@ -48,7 +48,7 @@
         </div>
 
         <h3 class="post-title">{{ post.title }}</h3>
-        <p class="post-content">{{ truncateContent(post.content, 110) }}</p>
+        <p class="post-content multiline-text">{{ truncateContent(post.content, 110) }}</p>
 
         <footer class="post-footer">
           <div class="tags">

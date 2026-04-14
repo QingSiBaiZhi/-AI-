@@ -12,8 +12,7 @@ export const constantRoute: RouteRecordRaw[] = [
     }
   },
   {
-    //登录
-    path: "/login",
+path: "/login",
     component: () => import("@/views/login/index.vue"),
     name: "login",
     meta: {
@@ -24,8 +23,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    // 注册
-    path: "/register",
+path: "/register",
     component: () => import("@/views/register/index.vue"),
     name: "register",
     meta: {
@@ -36,8 +34,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    //用户管理 (管理员)
-    path: "/admin/userManagement",
+path: "/admin/userManagement",
     component: () => import("@/views/admin/userManagement/index.vue"),
     name: "userManagement",
     meta: {
@@ -48,8 +45,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    //权限管理页面 (管理员)
-    path: "/admin/noticeManagement",
+path: "/admin/noticeManagement",
     component: () => import("@/views/admin/noticeManagement/index.vue"),
     name: "noticeManagement",
     meta: {
@@ -59,8 +55,7 @@ export const constantRoute: RouteRecordRaw[] = [
     }
   },
   {
-    //面经管理页面 (管理员)
-    path: "/admin/postManagement",
+path: "/admin/postManagement",
     component: () => import("@/views/admin/postManagement/index.vue"),
     name: "postManagement",
     meta: {
@@ -70,8 +65,7 @@ export const constantRoute: RouteRecordRaw[] = [
     }
   },
   {
-    //面经管理页面 (管理员)
-    path: "/admin/aiManagement",
+path: "/admin/aiManagement",
     component: () => import("@/views/admin/aiManagement/index.vue"),
     name: "aiManagement",
     meta: {
@@ -81,8 +75,7 @@ export const constantRoute: RouteRecordRaw[] = [
     }
   },
   {
-    //景点管理页面 (管理员)
-    path: "/admin/spotManagement",
+path: "/admin/spotManagement",
     component: () => import("@/layout/index.vue"),
     name: "spotManagement",
     meta: {
@@ -103,8 +96,7 @@ export const constantRoute: RouteRecordRaw[] = [
     ]
   },
   {
-    //景点路线管理页面 (管理员)
-    path: "/admin/spotRouteManagement",
+path: "/admin/spotRouteManagement",
     component: () => import("@/layout/index.vue"),
     name: "spotRouteManagement",
     meta: {
@@ -125,53 +117,7 @@ export const constantRoute: RouteRecordRaw[] = [
     ]
   },
   {
-    //景点门票管理页面 (管理员)
-    path: "/admin/spotFeeManagement",
-    component: () => import("@/layout/index.vue"),
-    name: "spotFeeManagement",
-    meta: {
-      title: "景点门票管理", //菜单标题
-      hidden: false, //代表路由标题在菜单中是否隐藏  true:隐藏 false:不隐藏
-      icon: "Money" //菜单文字左侧的图标，支持 element-plus 全部图标
-    },
-    children: [
-      {
-        path: "",
-        component: () => import("@/views/admin/spotFeeManagement/index.vue"),
-        name: "spotFeeManagement",
-        meta: {
-          title: "景点门票管理",
-          icon: "Money"
-        }
-      }
-    ]
-  },
-  {
-    //景点订单管理页面 (管理员)
-    path: "/admin/spotOrderManagement",
-    component: () => import("@/layout/index.vue"),
-    name: "spotOrderManagement",
-    meta: {
-      title: "景点订单管理", //菜单标题
-      hidden: false, //代表路由标题在菜单中是否隐藏  true:隐藏 false:不隐藏
-      icon: "Notebook" //菜单文字左侧的图标，支持 element-plus 全部图标
-    },
-    children: [
-      {
-        path: "",
-        component: () => import("@/views/admin/spotOrderManagement/index.vue"),
-        name: "spotOrderManagement",
-        meta: {
-          title: "景点订单管理",
-          icon: "Notebook"
-        }
-      }
-    ]
-  },
-
-  {
-    //主页
-    path: "/user/home",
+path: "/user/home",
     component: () => import("@/layout/index.vue"),
     name: "home",
     meta: {
@@ -193,8 +139,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    //景点
-    path: "/user/spot",
+path: "/user/spot",
     component: () => import("@/layout/index.vue"),
     name: "spot",
     meta: {
@@ -216,8 +161,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    //景点路线
-    path: "/user/spotRoute",
+path: "/user/spotRoute",
     component: () => import("@/layout/index.vue"),
     name: "spotRoute",
     meta: {
@@ -239,8 +183,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    //旅游公告
-    path: "/user/notice",
+path: "/user/notice",
     component: () => import("@/layout/index.vue"),
     name: "notice",
     meta: {
@@ -262,8 +205,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    //旅客留言
-    path: "/user/message",
+path: "/user/message",
     component: () => import("@/layout/index.vue"),
     name: "message",
     meta: {
@@ -285,8 +227,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    //旅游攻略
-    path: "/user/post",
+path: "/user/post",
     component: () => import("@/layout/index.vue"),
     name: "post",
     meta: {
@@ -308,8 +249,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    //AI 对话
-    path: "/user/AiTalk",
+path: "/user/AiTalk",
     component: () => import("@/layout/index.vue"),
     name: "AiTalk",
     meta: {
@@ -331,8 +271,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    //热门景点
-    path: "/user/rankingList",
+path: "/user/rankingList",
     component: () => import("@/layout/index.vue"),
     name: "rankingList",
     meta: {
@@ -354,8 +293,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    //个人主页 (隐藏)
-    path: "/user/account",
+path: "/user/account",
     component: () => import("@/layout/index.vue"),
     name: "account",
     meta: {
@@ -366,8 +304,7 @@ export const constantRoute: RouteRecordRaw[] = [
   },
 
   {
-    //404
-    path: "/404",
+path: "/404",
     component: () => import("@/views/404/index.vue"),
     name: "404",
     meta: {
@@ -377,11 +314,8 @@ export const constantRoute: RouteRecordRaw[] = [
     }
   }
 ];
-
-//任意路由
 export const anyRoute = {
-  //任意路由
-  path: "/:pathMatch(.*)*",
+path: "/:pathMatch(.*)*",
   redirect: { name: "404" },
   name: "Any",
   meta: {
